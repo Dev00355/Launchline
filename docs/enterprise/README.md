@@ -2,6 +2,14 @@
 
 Launchline is a private fork of [Cline](https://github.com/cline/cline) v4.1.28 (Apache-2.0, upstream commit `cbc7d14`), rebranded for internal distribution. It routes **all LLM traffic through the company Azure API Management (APIM) gateway** fronting **Azure AI Foundry**, authenticates developers with **Microsoft Entra ID**, and contains **no third-party LLM providers, no Cline Cloud, no public MCP marketplace and no public telemetry**.
 
+**Documentation set**
+
+| Document | Use it for |
+| --- | --- |
+| This README | overview, configuration summary, acceptance test, open questions |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | detailed technical documentation: request flow, auth, egress, data, what was removed and where |
+| [CHANGE-GUIDE.md](CHANGE-GUIDE.md) | step-by-step recipes: logos, texts, colours, gateway, models, hosts, new APIs/settings/commands, releases |
+
 > Upstream v4 moved inference into the `@launchline/llms` SDK package, so several paths in the original spec (`src/api/providers/openai.ts`, `buildApiHandler()` in `src/api/index.ts`) no longer exist. The table in [§6](#6-spec-traceability) maps every spec item to the file that implements it.
 
 ## Screenshots

@@ -7,7 +7,10 @@ Private, rebranded fork of [Cline](https://github.com/cline/cline) (Apache 2.0) 
 - **Removed:** third-party LLM providers, Cline Cloud / account sign-in, public MCP marketplace, remote banners & feature flags, PostHog telemetry.
 - **Egress allowlist** built into the extension bundle: APIM, Entra ID, loopback and admin-approved hosts only.
 
-Start here: **[docs/enterprise/README.md](docs/enterprise/README.md)** — configuration, build, packaging, verification and the open questions to fill in.
+Start here:
+- **[docs/enterprise/README.md](docs/enterprise/README.md)** — overview, configuration, acceptance test, open questions
+- **[docs/enterprise/ARCHITECTURE.md](docs/enterprise/ARCHITECTURE.md)** — detailed technical documentation
+- **[docs/enterprise/CHANGE-GUIDE.md](docs/enterprise/CHANGE-GUIDE.md)** — step-by-step guide for making changes (logos, texts, gateway, models, APIs, releases)
 
 ## Repository layout
 

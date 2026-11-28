@@ -439,7 +439,8 @@
 		"test:webview": "cd webview-ui && bun run test",
 		"storybook": "cd webview-ui && bun run storybook",
 		"package:vsix": "vsce package --no-dependencies -o ../../dist/launchline-coder.vsix && node scripts/audit-egress.mjs",
-		"audit:egress": "node scripts/audit-egress.mjs"
+		"audit:egress": "node scripts/audit-egress.mjs",
+		"ui:preview": "bun scripts/ui-preview/ui-preview.ts"
 	},
 	"lint-staged": {
 		"src/shared/storage/state-keys.ts": [
