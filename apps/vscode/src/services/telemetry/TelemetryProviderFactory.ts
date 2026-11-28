@@ -1,21 +1,13 @@
-import { ClineEndpoint } from "@/config"
-import {
-	getValidOpenTelemetryConfig,
-	getValidRuntimeOpenTelemetryConfig,
-	OpenTelemetryClientValidConfig,
-} from "@/shared/services/config/otel-config"
+import { getValidRuntimeOpenTelemetryConfig, OpenTelemetryClientValidConfig } from "@/shared/services/config/otel-config"
 import { Logger } from "@/shared/services/Logger"
 import type { ITelemetryProvider, TelemetryProperties, TelemetrySettings } from "./providers/ITelemetryProvider"
 import { OpenTelemetryClientProvider } from "./providers/opentelemetry/OpenTelemetryClientProvider"
 import { OpenTelemetryTelemetryProvider } from "./providers/opentelemetry/OpenTelemetryTelemetryProvider"
-import { PostHogClientProvider } from "./providers/posthog/PostHogClientProvider"
-import { PostHogTelemetryProvider } from "./providers/posthog/PostHogTelemetryProvider"
 
 /**
  * Configuration for telemetry providers
  */
 export type TelemetryProviderConfig =
-	| { type: "posthog"; apiKey?: string; host?: string }
 	/** OpenTelemetry collector
 	 * @param config - Config for this specific collector
 	 * @param bypassUserSettings - When true, telemetry is sent regardless of the user's Cline telemetry opt-in/opt-out settings.
@@ -64,13 +56,6 @@ export class TelemetryProviderFactory {
 	 */
 	private static async createProvider(config: TelemetryProviderConfig): Promise<ITelemetryProvider> {
 		switch (config.type) {
-			case "posthog": {
-				const sharedClient = PostHogClientProvider.getClient()
-				if (sharedClient) {
-					return await new PostHogTelemetryProvider(sharedClient).initialize()
-				}
-				return new NoOpTelemetryProvider()
-			}
 			case "opentelemetry": {
 				const otelConfig = config.config
 				if (!otelConfig) {
@@ -107,16 +92,11 @@ export class TelemetryProviderFactory {
 	public static getDefaultConfigs(): TelemetryProviderConfig[] {
 		const configs: TelemetryProviderConfig[] = []
 
-		// Skip build-time OTEL in selfHosted mode - enterprise customers should not send telemetry to Cline's collector
-		// Note: Runtime env OTEL and remote config OTEL are still allowed (user/org explicitly configured them)
-		const otelConfig = getValidOpenTelemetryConfig()
-		if (!ClineEndpoint.isSelfHosted() && otelConfig) {
-			configs.push({
-				type: "opentelemetry",
-				config: otelConfig,
-				bypassUserSettings: false,
-			})
-		}
+		// Enterprise build: there is NO build-time telemetry collector and NO PostHog.
+		// The only telemetry path is an OpenTelemetry collector explicitly configured
+		// at runtime through environment variables (e.g. an internal Azure Monitor /
+		// Application Insights OTLP endpoint, see docs/enterprise/README.md). With no
+		// such configuration the factory returns a strict no-op provider.
 
 		const runtimeOtelConfig = getValidRuntimeOpenTelemetryConfig()
 		if (runtimeOtelConfig) {

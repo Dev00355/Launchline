@@ -5,8 +5,6 @@ import {
 	createGatewayApiHandlerAsync,
 	toGatewayRequestMessages,
 } from "./compat";
-import { ClineNotSubscribedError } from "./errors";
-import { DEFAULT_GATEWAY_MAX_OUTPUT_FRACTION } from "./gateway";
 import type { Message } from "./types";
 
 const streamTextSpy = vi.fn();
@@ -363,104 +361,6 @@ describe("createGatewayApiHandler.createMessage", () => {
 		openaiCompatibleSpy.mockClear();
 	});
 
-	it.each([
-		["openai-responses", "openai"],
-		["anthropic", "anthropic"],
-	])("retains live model protocol %s through the handler", async (apiProtocol, family) => {
-		streamTextSpy.mockReturnValue({
-			fullStream: (async function* () {
-				yield { type: "finish", finishReason: "stop" };
-			})(),
-		});
-		const handler = createGatewayApiHandler({
-			providerId: "opencode-go",
-			modelId: "new-live-model",
-			apiKey: "test-key",
-			knownModels: {
-				"new-live-model": { id: "new-live-model", metadata: { apiProtocol } },
-			},
-		});
-		for await (const _chunk of handler.createMessage("", [
-			{ role: "user", content: "Hello" },
-		])) {
-			// Exercise the live catalog -> handler -> gateway projection.
-		}
-		expect(streamTextSpy.mock.calls.at(-1)?.[0].model).toMatchObject({
-			modelId: "new-live-model",
-			family,
-		});
-	});
-
-	it("defaults maxOutputTokens to a fraction of the catalog maxTokens", async () => {
-		streamTextSpy.mockReturnValue({
-			fullStream: (async function* () {
-				yield { type: "finish", finishReason: "stop" };
-			})(),
-			usage: Promise.resolve({ inputTokens: 1, outputTokens: 1 }),
-		});
-
-		const handler = createGatewayApiHandler({
-			providerId: "openrouter",
-			clientType: "openai-compatible",
-			modelId: "z-ai/glm-5.1",
-			apiKey: "test-key",
-			knownModels: {
-				"z-ai/glm-5.1": {
-					id: "z-ai/glm-5.1",
-					name: "GLM 5.1",
-					contextWindow: 202_800,
-					maxInputTokens: 202_800,
-					maxTokens: 202_800,
-					capabilities: ["tools"],
-				},
-			},
-		});
-
-		for await (const _chunk of handler.createMessage("", [
-			{ role: "user", content: "Hello" },
-		])) {
-			// Drain the stream so the provider request is executed.
-		}
-
-		const call = streamTextSpy.mock.calls.at(-1)?.[0] as
-			| { maxOutputTokens?: unknown }
-			| undefined;
-		expect(call).toHaveProperty(
-			"maxOutputTokens",
-			Math.floor(202_800 * DEFAULT_GATEWAY_MAX_OUTPUT_FRACTION),
-		);
-	});
-
-	it("passes max effort through for unlisted OpenRouter models", async () => {
-		streamTextSpy.mockReturnValue({
-			fullStream: (async function* () {
-				yield { type: "finish", finishReason: "stop" };
-			})(),
-			usage: Promise.resolve({ inputTokens: 1, outputTokens: 1 }),
-		});
-
-		const handler = createGatewayApiHandler({
-			providerId: "openrouter",
-			clientType: "openai-compatible",
-			modelId: "reasoning-model",
-			apiKey: "test-key",
-			thinking: true,
-			reasoningEffort: "max",
-		});
-
-		for await (const _chunk of handler.createMessage("", [
-			{ role: "user", content: "Hello" },
-		])) {
-			// Drain the stream so the provider request is executed.
-		}
-
-		expect(streamTextSpy).toHaveBeenCalledWith(
-			expect.objectContaining({
-				reasoning: "max",
-			}),
-		);
-	});
-
 	it("sends configured OpenAI-compatible maxOutputTokens to the provider request", async () => {
 		streamTextSpy.mockReturnValue({
 			fullStream: (async function* () {
@@ -489,99 +389,6 @@ describe("createGatewayApiHandler.createMessage", () => {
 				maxOutputTokens: 4_096,
 			}),
 		);
-	});
-
-	it("caps configured maxOutputTokens with the catalog model output limit", async () => {
-		streamTextSpy.mockReturnValue({
-			fullStream: (async function* () {
-				yield { type: "finish", finishReason: "stop" };
-			})(),
-			usage: Promise.resolve({ inputTokens: 1, outputTokens: 1 }),
-		});
-
-		const handler = createGatewayApiHandler({
-			providerId: "openrouter",
-			clientType: "openai-compatible",
-			modelId: "small-output",
-			apiKey: "test-key",
-			maxOutputTokens: 16_000,
-			knownModels: {
-				"small-output": {
-					id: "small-output",
-					name: "Small Output",
-					contextWindow: 202_800,
-					maxInputTokens: 202_800,
-					maxTokens: 8_192,
-					capabilities: ["tools"],
-				},
-			},
-		});
-
-		for await (const _chunk of handler.createMessage("", [
-			{ role: "user", content: "Hello" },
-		])) {
-			// Drain the stream so the provider request is executed.
-		}
-
-		expect(streamTextSpy).toHaveBeenCalledWith(
-			expect.objectContaining({
-				maxOutputTokens: 8_192,
-			}),
-		);
-	});
-
-	it("strips legacy thinking history before sending Cerebras requests", async () => {
-		streamTextSpy.mockReturnValue({
-			fullStream: (async function* () {
-				yield { type: "finish", finishReason: "stop" };
-			})(),
-			usage: Promise.resolve({ inputTokens: 1, outputTokens: 1 }),
-		});
-
-		const handler = createGatewayApiHandler({
-			providerId: "cerebras",
-			modelId: "zai-glm-4.7",
-			apiKey: "test-key",
-		});
-
-		for await (const _chunk of handler.createMessage("", [
-			{ role: "user", content: "hello" },
-			{
-				role: "assistant",
-				content: [
-					{ type: "thinking", thinking: "private trace" },
-					{ type: "text", text: "Hello from Cline" },
-				],
-			},
-			{
-				role: "assistant",
-				content: [{ type: "thinking", thinking: "drop me" }],
-			},
-			{ role: "user", content: "workd" },
-		])) {
-			// Drain the stream so the provider request is executed.
-		}
-
-		const call = streamTextSpy.mock.calls.at(-1)?.[0] as
-			| { messages?: unknown[] }
-			| undefined;
-		expect(call?.messages).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({
-					role: "assistant",
-					content: [
-						expect.objectContaining({
-							type: "text",
-							text: "Hello from Cline",
-						}),
-					],
-				}),
-			]),
-		);
-		const serializedMessages = JSON.stringify(call?.messages);
-		expect(serializedMessages).not.toContain("reasoning");
-		expect(serializedMessages).not.toContain("private trace");
-		expect(serializedMessages).not.toContain("drop me");
 	});
 
 	it.each([
@@ -696,50 +503,6 @@ describe("createGatewayApiHandler.createMessage", () => {
 			"https://example.openai.azure.com/openai/v1/chat/completions",
 			{ method: "POST" },
 		);
-	});
-
-	it("throws ClineNotSubscribedError for ClinePass required-plan 403 responses", async () => {
-		streamTextSpy.mockReturnValue({
-			fullStream: (async function* () {
-				yield { type: "finish", finishReason: "stop" };
-			})(),
-			usage: Promise.resolve({ inputTokens: 1, outputTokens: 1 }),
-		});
-		const providerFetch = vi.fn(
-			async () =>
-				new Response(
-					JSON.stringify({
-						error: {
-							message: "the user is not subscribed to required model plan",
-						},
-					}),
-					{ status: 403 },
-				),
-		) as unknown as typeof fetch;
-
-		const handler = createGatewayApiHandler({
-			providerId: "cline-pass",
-			clientType: "openai-compatible",
-			modelId: "premium-model",
-			apiKey: "test-key",
-			fetch: providerFetch,
-		});
-
-		for await (const _chunk of handler.createMessage("", [
-			{ role: "user", content: "Hello" },
-		])) {
-			// Drain the stream so the provider is constructed.
-		}
-
-		const factoryConfig = openaiCompatibleFactorySpy.mock.calls.at(-1)?.[0] as
-			| { fetch?: typeof fetch }
-			| undefined;
-
-		await expect(
-			factoryConfig?.fetch?.("https://api.cline.bot/api/v1/chat/completions", {
-				method: "POST",
-			}),
-		).rejects.toBeInstanceOf(ClineNotSubscribedError);
 	});
 });
 

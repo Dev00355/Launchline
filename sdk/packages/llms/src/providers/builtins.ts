@@ -817,7 +817,8 @@ const OPENAI_COMPATIBLE_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 		capabilities: ["tools"],
 		defaultModelId: "gpt-4o",
 		apiKeyEnv: ["OPENAI_API_KEY"],
-		defaults: { baseUrl: "https://api.openai.com/v1" },
+		// Enterprise build: no public default endpoint. The host must always
+		// supply the corporate Azure APIM gateway URL.
 		// Self-hosted endpoints (vLLM, llama.cpp, LM Studio) run without a key.
 		metadata: { apiKeyOptional: true },
 	},

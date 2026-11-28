@@ -141,14 +141,6 @@ export {
 	resolveProviderRequestHeaders,
 } from "./providers/request-headers";
 export {
-	type ClineProvider,
-	type ClineProviderOptions,
-	type ClineWebSearchInput,
-	type ClineWebSearchOptions,
-	type ClineWebSearchResult,
-	createCline,
-} from "./providers/vendors/cline";
-export {
 	type AudioTranscriptionRequest,
 	type AudioTranscriptionResult,
 	type AudioTranscriptionRoute,

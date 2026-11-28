@@ -8,6 +8,15 @@ import {
 	type ProviderFamily,
 } from "./builtins";
 
+/**
+ * The only built-in provider ids that may be instantiated in the enterprise
+ * build. The host (VS Code extension) points this provider at the corporate
+ * Azure API Management gateway.
+ */
+export const ENTERPRISE_ALLOWED_PROVIDER_IDS: ReadonlySet<string> = new Set([
+	"openai-compatible",
+]);
+
 const FAMILY_FACTORY_PROMISES = new Map<
 	ProviderFamily,
 	Promise<GatewayProviderFactory>
@@ -22,64 +31,13 @@ async function loadFamilyFactory(
 	}
 
 	const promise = (async () => {
-		switch (family) {
-			case "cline": {
-				const module = await import("./ai-sdk");
-				return module.createClineProvider;
-			}
-			case "openai": {
-				const module = await import("./ai-sdk");
-				return module.createOpenAIProvider;
-			}
-			case "openai-compatible": {
-				const module = await import("./ai-sdk");
-				return module.createOpenAICompatibleProvider;
-			}
-			case "anthropic": {
-				const module = await import("./ai-sdk");
-				return module.createAnthropicProvider;
-			}
-			case "google": {
-				const module = await import("./ai-sdk");
-				return module.createGoogleProvider;
-			}
-			case "vertex": {
-				const module = await import("./ai-sdk");
-				return module.createVertexProvider;
-			}
-			case "bedrock": {
-				const module = await import("./ai-sdk");
-				return module.createBedrockProvider;
-			}
-			case "mistral": {
-				const module = await import("./ai-sdk");
-				return module.createMistralProvider;
-			}
-			case "claude-code": {
-				const module = await import("./ai-sdk");
-				return module.createClaudeCodeProvider;
-			}
-			case "openai-codex": {
-				const module = await import("./ai-sdk");
-				return module.createOpenAICodexProvider;
-			}
-			case "opencode": {
-				const module = await import("./ai-sdk");
-				return module.createOpenCodeProvider;
-			}
-			case "dify": {
-				const module = await import("./ai-sdk");
-				return module.createDifyProvider;
-			}
-			case "ollama": {
-				const module = await import("./ai-sdk");
-				return module.createOllamaProvider;
-			}
-			case "sap-ai-core": {
-				const module = await import("./ai-sdk");
-				return module.createSapAiCoreProvider;
-			}
+		// Enterprise build: only the OpenAI-compatible family is compiled in.
+		if (family === "openai-compatible") {
+			const module = await import("./ai-sdk");
+			return module.createOpenAICompatibleProvider;
 		}
+		const { ProviderDisabledError } = await import("./ai-sdk");
+		throw new ProviderDisabledError(family);
 	})();
 
 	FAMILY_FACTORY_PROMISES.set(family, promise);
@@ -118,7 +76,16 @@ export const BUILTIN_PROVIDER_REGISTRATIONS: GatewayProviderRegistration[] =
 					}
 				: {}),
 		},
-		loadProvider: async () => ({
-			createProvider: await loadFamilyFactory(resolveRuntimeFamily(spec)),
-		}),
+		loadProvider: async () => {
+			// Enterprise build: providers are allow-listed by id, not just by
+			// family, so the many OpenAI-compatible public providers (OpenRouter,
+			// Groq, DeepSeek, ...) can never be instantiated.
+			if (!ENTERPRISE_ALLOWED_PROVIDER_IDS.has(spec.id)) {
+				const { ProviderDisabledError } = await import("./ai-sdk");
+				throw new ProviderDisabledError(spec.id);
+			}
+			return {
+				createProvider: await loadFamilyFactory(resolveRuntimeFamily(spec)),
+			};
+		},
 	}));

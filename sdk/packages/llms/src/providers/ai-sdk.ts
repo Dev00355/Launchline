@@ -1970,80 +1970,41 @@ async function* emitAiSdkEvents(
 	};
 }
 
+/**
+ * Enterprise build: the only inference vendor compiled into this package is
+ * the OpenAI-compatible client, which the host points at the corporate Azure
+ * API Management gateway (fronting Azure AI Foundry). Every other vendor
+ * implementation (Anthropic, Bedrock, Vertex, Gemini, Mistral, Ollama, Cline,
+ * OpenRouter, community/CLI bridges, ...) has been removed so that no code path
+ * can open a connection to a third-party LLM endpoint.
+ */
+export const ENTERPRISE_ALLOWED_PROVIDER_MODULE_KINDS: readonly ProviderModuleKind[] =
+	["openai-compatible"];
+
+export class ProviderDisabledError extends Error {
+	constructor(kind: string) {
+		super(
+			`The "${kind}" LLM provider is not available in this enterprise build. ` +
+				"All model traffic is routed through the company Azure API Management gateway.",
+		);
+		this.name = "ProviderDisabledError";
+	}
+}
+
 async function createProviderModule(
 	kind: ProviderModuleKind,
 	config: GatewayResolvedProviderConfig,
 	context: GatewayProviderContext,
 ): Promise<ProviderFactoryResult> {
 	switch (kind) {
-		case "cline": {
-			const { createClineProviderModule } = await import("./vendors/cline");
-			return createClineProviderModule(config, context);
-		}
-		case "openai": {
-			const { createOpenAIProviderModule } = await import("./vendors/openai");
-			return createOpenAIProviderModule(config, context);
-		}
 		case "openai-compatible": {
 			const { createOpenAICompatibleProviderModule } = await import(
 				"./vendors/openai-compatible"
 			);
 			return createOpenAICompatibleProviderModule(config, context);
 		}
-		case "anthropic": {
-			const { createAnthropicProviderModule } = await import(
-				"./vendors/anthropic"
-			);
-			return createAnthropicProviderModule(config, context);
-		}
-		case "google": {
-			const { createGoogleProviderModule } = await import("./vendors/google");
-			return createGoogleProviderModule(config, context);
-		}
-		case "vertex": {
-			const { createVertexProviderModule } = await import("./vendors/vertex");
-			return createVertexProviderModule(config, context);
-		}
-		case "bedrock": {
-			const { createBedrockProviderModule } = await import("./vendors/bedrock");
-			return createBedrockProviderModule(config);
-		}
-		case "mistral": {
-			const { createMistralProviderModule } = await import("./vendors/mistral");
-			return createMistralProviderModule(config);
-		}
-		case "claude-code": {
-			const { createClaudeCodeProviderModule } = await import(
-				"./vendors/community"
-			);
-			return createClaudeCodeProviderModule(config);
-		}
-		case "openai-codex": {
-			const { createOpenAICodexProviderModule } = await import(
-				"./vendors/community"
-			);
-			return createOpenAICodexProviderModule(config);
-		}
-		case "opencode": {
-			const { createOpenCodeProviderModule } = await import(
-				"./vendors/community"
-			);
-			return createOpenCodeProviderModule(config);
-		}
-		case "dify": {
-			const { createDifyProviderModule } = await import("./vendors/community");
-			return createDifyProviderModule(config);
-		}
-		case "ollama": {
-			const { createOllamaProviderModule } = await import("./vendors/ollama");
-			return createOllamaProviderModule(config, context);
-		}
-		case "sapaicore": {
-			const { createSapAiCoreProviderModule } = await import(
-				"./vendors/community"
-			);
-			return createSapAiCoreProviderModule(config);
-		}
+		default:
+			throw new ProviderDisabledError(kind);
 	}
 }
 
@@ -2393,21 +2354,10 @@ function resolveModelProviderKind(
 	defaultKind: ProviderModuleKind,
 	context: GatewayProviderContext,
 ): ProviderModuleKind {
-	if (
-		defaultKind !== "openai-compatible" ||
-		!context.provider.metadata?.routing?.modelApiProtocol
-	)
-		return defaultKind;
-	switch (context.model.metadata?.apiProtocol) {
-		case "openai-responses":
-			return "openai";
-		case "anthropic":
-			return "anthropic";
-		case "gemini":
-			return "google";
-		default:
-			return defaultKind;
-	}
+	// Enterprise build: models are always served through the OpenAI-compatible
+	// wire protocol of the APIM gateway; never re-route to another vendor.
+	void context;
+	return defaultKind;
 }
 
 export const createOpenAIProvider = createAiSdkProvider("openai");

@@ -1,20 +1,17 @@
-import { isPostHogConfigValid, PostHogClientConfig, posthogConfig } from "@/shared/services/config/posthog-config"
 import { Logger } from "@/shared/services/Logger"
 import { ClineError } from "./ClineError"
 import { IErrorProvider } from "./providers/IErrorProvider"
-import { PostHogErrorProvider } from "./providers/PostHogErrorProvider"
 
 /**
  * Supported error provider types
  */
-type ErrorProviderType = "posthog" | "no-op"
+type ErrorProviderType = "no-op"
 
 /**
  * Configuration for error providers
  */
 export interface ErrorProviderConfig {
 	type: ErrorProviderType
-	config: PostHogClientConfig
 }
 
 /**
@@ -28,23 +25,10 @@ export class ErrorProviderFactory {
 	 * @returns IErrorProvider instance
 	 */
 	public static async createProvider(config: ErrorProviderConfig): Promise<IErrorProvider> {
-		switch (config.type) {
-			case "posthog": {
-				const hasValidPostHogConfig = isPostHogConfigValid(config.config)
-				const errorTrackingApiKey = config.config.errorTrackingApiKey
-				return hasValidPostHogConfig && errorTrackingApiKey
-					? await new PostHogErrorProvider({
-							apiKey: errorTrackingApiKey,
-							errorTrackingApiKey: errorTrackingApiKey,
-							host: config.config.host,
-							uiHost: config.config.uiHost,
-							enableExceptionAutocapture: !!config.config.enableErrorAutocapture,
-						}).initialize()
-					: new NoOpErrorProvider() // Fallback to no-op provider
-			}
-			default:
-				return new NoOpErrorProvider()
-		}
+		// Enterprise build: remote error tracking (PostHog) is removed; errors are
+		// only written to the local output channel.
+		void config
+		return new NoOpErrorProvider()
 	}
 
 	/**
@@ -54,7 +38,6 @@ export class ErrorProviderFactory {
 	public static getDefaultConfig(): ErrorProviderConfig {
 		return {
 			type: "no-op",
-			config: posthogConfig,
 		}
 	}
 }

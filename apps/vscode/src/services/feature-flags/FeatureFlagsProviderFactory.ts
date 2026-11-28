@@ -1,14 +1,10 @@
-import { ClineEndpoint } from "@/config"
-import { isPostHogConfigValid, posthogConfig } from "@/shared/services/config/posthog-config"
 import { Logger } from "@/shared/services/Logger"
-import { PostHogClientProvider } from "../telemetry/providers/posthog/PostHogClientProvider"
 import type { FeatureFlagsAndPayloads, IFeatureFlagsProvider } from "./providers/IFeatureFlagsProvider"
-import { PostHogFeatureFlagsProvider } from "./providers/PostHogFeatureFlagsProvider"
 
 /**
  * Supported feature flags provider types
  */
-type FeatureFlagsProviderType = "posthog" | "no-op"
+type FeatureFlagsProviderType = "no-op"
 
 /**
  * Configuration for feature flags providers
@@ -28,34 +24,17 @@ export class FeatureFlagsProviderFactory {
 	 * @returns IFeatureFlagsProvider instance
 	 */
 	public static createProvider(config: FeatureFlagsProviderConfig): IFeatureFlagsProvider {
-		switch (config.type) {
-			case "posthog": {
-				// Get the shared PostHog client from PostHogClientProvider
-				const sharedClient = PostHogClientProvider.getClient()
-				if (sharedClient) {
-					return new PostHogFeatureFlagsProvider(sharedClient)
-				}
-				// Fall back to NoOp provider if no client is available
-				return new NoOpFeatureFlagsProvider()
-			}
-			default:
-				return new NoOpFeatureFlagsProvider()
-		}
+		// Enterprise build: remote feature flags (PostHog) are removed. Flags always
+		// resolve locally to their defaults and no network request is made.
+		void config
+		return new NoOpFeatureFlagsProvider()
 	}
 
 	/**
-	 * Gets the default feature flags provider configuration
-	 * @returns Default configuration using PostHog, or no-op for self-hosted mode
+	 * Gets the default feature flags provider configuration (always no-op).
 	 */
 	public static getDefaultConfig(): FeatureFlagsProviderConfig {
-		// Use no-op provider in self-hosted mode to avoid external network calls
-		if (ClineEndpoint.isSelfHosted()) {
-			return { type: "no-op" }
-		}
-		const hasValidConfig = isPostHogConfigValid(posthogConfig)
-		return {
-			type: hasValidConfig ? "posthog" : "no-op",
-		}
+		return { type: "no-op" }
 	}
 }
 
