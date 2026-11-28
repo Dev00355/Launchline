@@ -132,6 +132,7 @@
 			"!!**/coverage",
 			"!!**/node_modules",
 			"!!**/webview-ui/build",
+			"!!ui-preview",
 			"!!**/generated",
 			"!!**/proto",
 			"!!**/tests/specs",
