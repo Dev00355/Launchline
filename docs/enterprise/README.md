@@ -4,6 +4,18 @@ Launchline is a private fork of [Cline](https://github.com/cline/cline) v4.1.28 
 
 > Upstream v4 moved inference into the `@launchline/llms` SDK package, so several paths in the original spec (`src/api/providers/openai.ts`, `buildApiHandler()` in `src/api/index.ts`) no longer exist. The table in [§6](#6-spec-traceability) maps every spec item to the file that implements it.
 
+## Screenshots
+
+Rendered from the real webview bundle shipped in the `.vsix` (dark theme, placeholder branding and APIM URL). The surrounding VS Code frame is a mock, because VS Code could not be installed in the build container.
+
+| Home | Model settings | Task with edit approval |
+| --- | --- | --- |
+| ![Home](screenshots/1-home.png) | ![Model settings](screenshots/2-settings-model.png) | ![Task](screenshots/3-task-edit-approval.png) |
+
+| Entra ID sign-in error | About | Rules panel (`.launchlinerules`) |
+| --- | --- | --- |
+| ![Entra ID error](screenshots/4-entra-id-sign-in-error.png) | ![About](screenshots/5-settings-about.png) | ![Rules](screenshots/6-rules-panel.png) |
+
 ---
 
 ## 1. Where the company values live
@@ -19,6 +31,7 @@ Launchline is a private fork of [Cline](https://github.com/cline/cline) v4.1.28 
 | `…entraScope` | Entra ID scope | `https://cognitiveservices.azure.com/.default` |
 | `…entraTenantId` | Pin token acquisition to the company tenant | none |
 | `…subscriptionKeyHeader` | Header for APIM dual auth | `Ocp-Apim-Subscription-Key` |
+| `ENTERPRISE_SHOW_USAGE_COSTS` | Show per-task dollar costs in the UI (off: billing is central, prices are 0) | `false` |
 | `APPROVED_MODELS` | Foundry deployment names + context window, max output, tools, vision, reasoning | `gpt-4.1`, `gpt-4o`, `o4-mini` |
 | `ENTERPRISE_DOCS_BASE_URL` | Base URL for "learn more" links | upstream docs |
 | `ENTERPRISE_HOME_DIR_NAME` / `ENTERPRISE_DOCUMENTS_DIR_NAME` | Global data folders (`~/.launchline`, `~/Documents/Launchline`) | — |

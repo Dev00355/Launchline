@@ -1,3 +1,4 @@
+import { findApprovedModel } from "@shared/enterprise/config"
 import { mentionRegex, mentionRegexGlobal } from "@shared/context-mentions"
 import { StringRequest } from "@shared/proto/cline/common"
 import { FileSearchRequest, FileSearchType, RelativePathsRequest } from "@shared/proto/cline/file"
@@ -1176,7 +1177,8 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 						? `${selectedProvider}:${selectedModelId.replace(/^cline-pass\//, "")}`
 						: `cline:${selectedModelId}`
 				case "openai":
-					return `openai-compat:${selectedModelId}`
+					// Enterprise build: show the approved model's display name only.
+					return findApprovedModel(selectedModelId)?.name ?? selectedModelId
 				case "vscode-lm":
 					return `vscode-lm:${vsCodeLmModelSelector ? `${vsCodeLmModelSelector.vendor ?? ""}/${vsCodeLmModelSelector.family ?? ""}` : unknownModel}`
 				case "together":

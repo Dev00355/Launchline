@@ -1,3 +1,4 @@
+import { ENTERPRISE_SHOW_USAGE_COSTS } from "@shared/enterprise/config"
 import { useCallback } from "react"
 import { useProviderListings } from "./useProviderListings"
 
@@ -25,6 +26,10 @@ export function useUsageCostVisibility(): (providerId: string | undefined) => bo
 	const { providers } = useProviderListings()
 	return useCallback(
 		(providerId: string | undefined) => {
+			// Enterprise build: costs are billed centrally; hide them unless enabled.
+			if (!ENTERPRISE_SHOW_USAGE_COSTS) {
+				return false
+			}
 			if (!providerId) {
 				return true
 			}

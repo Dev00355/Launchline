@@ -202,6 +202,13 @@ export const APPROVED_MODELS: readonly ApprovedModel[] = [
 	},
 ]
 
+/**
+ * Whether the UI shows per-task / per-request dollar costs. Off by default:
+ * usage is billed centrally through the gateway and the approved models carry
+ * no per-token prices, so the figures would always read $0.00.
+ */
+export const ENTERPRISE_SHOW_USAGE_COSTS = false
+
 /** Model selected for both Plan and Act mode until the developer picks another. */
 export const DEFAULT_APPROVED_MODEL_ID = APPROVED_MODELS[0].id
 

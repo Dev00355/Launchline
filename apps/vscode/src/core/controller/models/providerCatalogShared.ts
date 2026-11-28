@@ -63,6 +63,11 @@ export async function resolveProviderModelsRecord(
 	providerId: string,
 	options?: { readonly forceRefresh?: boolean },
 ): Promise<Record<string, ModelInfo>> {
+	// Enterprise build: never resolve (and possibly live-fetch) catalogs of
+	// third-party providers such as OpenRouter or Vercel AI Gateway.
+	if (providerId !== "openai" && providerId !== "openai-compatible") {
+		return {}
+	}
 	const result = await controller.getProviderCatalog().resolveModels(parseProviderId(providerId), options)
 	if (!result.ok) {
 		throw new Error(result.error.message)

@@ -73,7 +73,7 @@ describe("TaskTargetPanel", () => {
 	it("shows sign-in onboarding when Cloud is selected while signed out", async () => {
 		render(<TaskTargetPanel />)
 
-		expect(await screen.findByText("Run Cline in the cloud")).toBeInTheDocument()
+		expect(await screen.findByText("Run Launchline in the cloud")).toBeInTheDocument()
 		expect(screen.getByRole("button", { name: /Sign in to Cline/i })).toBeInTheDocument()
 	})
 
@@ -91,7 +91,7 @@ describe("TaskTargetPanel", () => {
 
 		render(<TaskTargetPanel />)
 
-		expect(await screen.findByText("Give Cline access to a repository")).toBeInTheDocument()
+		expect(await screen.findByText("Give Launchline access to a repository")).toBeInTheDocument()
 		expect(screen.getByRole("button", { name: /Manage repository access/i })).toBeInTheDocument()
 	})
 

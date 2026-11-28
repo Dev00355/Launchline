@@ -765,18 +765,9 @@ export const ExtensionStateContextProvider: React.FC<{
 			.catch((error: Error) => console.error("Failed to refresh Vercel AI Gateway models:", error))
 	}, [])
 
-	// Auto-refresh model lists on API key availability
-	useEffect(() => {
-		if (!openRouterModels || Object.keys(openRouterModels).length <= 1) {
-			refreshOpenRouterModels()
-		}
-		if (!vercelAiGatewayModels || Object.keys(vercelAiGatewayModels).length === 0) {
-			refreshVercelAiGatewayModels()
-		}
-		if (state.apiConfiguration?.basetenApiKey) {
-			refreshBasetenModels()
-		}
-	}, [refreshOpenRouterModels, refreshVercelAiGatewayModels, state?.apiConfiguration?.basetenApiKey, refreshBasetenModels])
+	// Enterprise build: third-party model catalogs (OpenRouter, Vercel AI
+	// Gateway, Baseten) are never auto-refreshed; the only models are the
+	// approved Azure AI Foundry deployments.
 
 	const contextValue: ExtensionStateContextType = {
 		...state,

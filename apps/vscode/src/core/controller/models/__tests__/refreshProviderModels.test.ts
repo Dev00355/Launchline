@@ -1,7 +1,7 @@
 import type { ModelInfo } from "@shared/api"
 import { describe, expect, it, vi } from "vitest"
 import type { ProviderCatalog } from "@/sdk/model-catalog/contracts"
-import type { ProviderCatalogController } from "../providerCatalogShared"
+import { type ProviderCatalogController, resolveProviderModelsRecord } from "../providerCatalogShared"
 import { refreshBasetenModels } from "../refreshBasetenModels"
 import { refreshGroqModels } from "../refreshGroqModels"
 import { refreshOpenRouterModels } from "../refreshOpenRouterModels"
@@ -48,30 +48,27 @@ function okResult(providerId: string) {
 	}
 }
 
-describe("provider model refresh handlers (SDK catalog delegation)", () => {
+describe("provider model refresh handlers (enterprise build)", () => {
 	it.each([
 		["openrouter", refreshOpenRouterModels],
 		["groq", refreshGroqModels],
 		["baseten", refreshBasetenModels],
 		["vercel-ai-gateway", refreshVercelAiGatewayModels],
-	] as const)("resolves %s models through the SDK provider catalog", async (providerId, refresh) => {
+	] as const)("never resolves the third-party %s catalog", async (providerId, refresh) => {
 		const { controller, resolveModels } = makeController(okResult(providerId))
 
 		const models = await refresh(controller)
 
-		expect(resolveModels).toHaveBeenCalledWith(providerId, undefined)
-		expect(models).toEqual({ "vendor/rich-model": MODEL })
+		expect(models).toEqual({})
+		expect(resolveModels).not.toHaveBeenCalled()
 	})
 
-	it("throws the catalog error when model resolution fails", async () => {
-		const { controller } = makeController({
-			ok: false as const,
-			providerId: "openrouter",
-			configFingerprint: "fp",
-			error: { kind: "unknown", message: "catalog exploded" },
-			fetchedAt: 0,
-		})
+	it("still resolves the enterprise OpenAI-compatible provider through the catalog", async () => {
+		const { controller, resolveModels } = makeController(okResult("openai"))
 
-		await expect(refreshOpenRouterModels(controller)).rejects.toThrow("catalog exploded")
+		const models = await resolveProviderModelsRecord(controller, "openai")
+
+		expect(models).toEqual({ "vendor/rich-model": MODEL })
+		expect(resolveModels).toHaveBeenCalledOnce()
 	})
 })

@@ -3,6 +3,19 @@ import { describe, expect, it, vi } from "vitest"
 import { useProviderListings } from "./useProviderListings"
 import { useUsageCostVisibility } from "./useUsageCostVisibility"
 
+// Upstream behaviour tests run with cost display enabled; the enterprise
+// default (disabled) is covered at the end of this file.
+const enterpriseFlags = vi.hoisted(() => ({ showCosts: true }))
+vi.mock("@shared/enterprise/config", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@shared/enterprise/config")>()
+	return {
+		...actual,
+		get ENTERPRISE_SHOW_USAGE_COSTS() {
+			return enterpriseFlags.showCosts
+		},
+	}
+})
+
 vi.mock("./useProviderListings", () => ({
 	useProviderListings: vi.fn(),
 }))
@@ -52,5 +65,19 @@ describe("useUsageCostVisibility", () => {
 		const isCostVisible = renderPredicate()
 		expect(isCostVisible("cline-pass")).toBe(false)
 		expect(isCostVisible("anthropic")).toBe(false)
+	})
+})
+
+describe("useUsageCostVisibility (enterprise default)", () => {
+	it("hides costs on every history row when ENTERPRISE_SHOW_USAGE_COSTS is false", () => {
+		enterpriseFlags.showCosts = false
+		try {
+			withListings([{ id: "openai", usageCostDisplay: "show" }])
+			const isVisible = renderPredicate()
+			expect(isVisible("openai")).toBe(false)
+			expect(isVisible(undefined)).toBe(false)
+		} finally {
+			enterpriseFlags.showCosts = true
+		}
 	})
 })

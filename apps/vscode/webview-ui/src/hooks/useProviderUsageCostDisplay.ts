@@ -1,3 +1,4 @@
+import { ENTERPRISE_SHOW_USAGE_COSTS } from "@shared/enterprise/config"
 import { useMemo } from "react"
 import { useProviderListings } from "./useProviderListings"
 
@@ -40,6 +41,11 @@ function isUsageCostDisplay(value: string | undefined): value is UsageCostDispla
 export function useProviderUsageCostDisplay(providerId: string | undefined): UsageCostDisplay | "unknown" {
 	const { providers } = useProviderListings()
 	return useMemo(() => {
+		// Enterprise build: usage is billed centrally; never show dollar costs
+		// unless explicitly enabled in the enterprise config.
+		if (!ENTERPRISE_SHOW_USAGE_COSTS) {
+			return "hide"
+		}
 		if (!providerId) {
 			return "show"
 		}
