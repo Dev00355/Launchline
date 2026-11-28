@@ -438,7 +438,7 @@
 		"build:webview": "bun run protos && cd webview-ui && bun run build",
 		"test:webview": "cd webview-ui && bun run test",
 		"storybook": "cd webview-ui && bun run storybook",
-		"package:vsix": "vsce package --no-dependencies -o ../../dist/launchline-coder.vsix && node scripts/audit-egress.mjs",
+		"package:vsix": "node -e \"require('fs').mkdirSync('../../dist',{recursive:true})\" && vsce package --no-dependencies -o ../../dist/launchline-coder.vsix && node scripts/audit-egress.mjs",
 		"audit:egress": "node scripts/audit-egress.mjs",
 		"ui:preview": "bun scripts/ui-preview/ui-preview.ts"
 	},
