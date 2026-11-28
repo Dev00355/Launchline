@@ -1,4 +1,4 @@
-import { readStartingConnectorInstance } from "@cline/shared";
+import { readStartingConnectorInstance } from "@launchline/shared";
 import {
 	type ReconnectAttempt,
 	reconnectPersistedConnectors,

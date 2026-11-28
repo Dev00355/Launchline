@@ -1,6 +1,6 @@
-export { augmentMcpTimeoutError } from "@cline/core"
+export { augmentMcpTimeoutError } from "@launchline/core"
 
-import { resolveMcpTimeoutSeconds } from "@cline/shared"
+import { resolveMcpTimeoutSeconds } from "@launchline/shared"
 import { secondsToMs } from "@utils/time"
 
 /**

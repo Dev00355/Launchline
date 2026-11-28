@@ -1,4 +1,4 @@
-import type { AgentExtension, AgentTool } from "@cline/shared";
+import type { AgentExtension, AgentTool } from "@launchline/shared";
 import { loadRulesForSystemPromptFromRecords } from "../../runtime/safety/rules";
 import { createSkillsTool, type SkillsExecutorWithMetadata } from "../tools";
 import {

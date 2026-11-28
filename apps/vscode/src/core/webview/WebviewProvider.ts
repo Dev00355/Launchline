@@ -1,6 +1,6 @@
-import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 import path from "node:path"
 import { Controller } from "@core/controller/index"
+import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 import axios from "axios"
 import { readFile } from "fs/promises"
 import { HostProvider } from "@/hosts/host-provider"

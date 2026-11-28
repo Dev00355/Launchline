@@ -1,8 +1,11 @@
-import { getProviderCollectionSync, normalizeProviderId } from "@cline/llms";
+import {
+	getProviderCollectionSync,
+	normalizeProviderId,
+} from "@launchline/llms";
 import {
 	createImageAwareReplacer,
 	type MessageWithMetadata,
-} from "@cline/shared";
+} from "@launchline/shared";
 import {
 	type ConnectionConfig,
 	resolveConnectionProviderConfig,

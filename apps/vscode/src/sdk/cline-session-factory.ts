@@ -19,22 +19,22 @@ import {
 	resolveClineDefaultModelId,
 	resolveProviderApiKeyFromSettings,
 	type StartSessionResult,
-} from "@cline/core"
-import type { ProviderApiLine, ModelInfo as SdkModelInfo } from "@cline/llms"
+} from "@launchline/core"
+import type { ProviderApiLine, ModelInfo as SdkModelInfo } from "@launchline/llms"
 import {
 	getGeneratedModelsForProvider,
 	getModelsForProvider,
 	isProviderApiLine,
 	MODEL_COLLECTIONS_BY_PROVIDER_ID,
 	OLLAMA_DEFAULT_CONTEXT_WINDOW,
-} from "@cline/llms"
-import { buildClineSystemPrompt, isClineProvider } from "@cline/shared"
+} from "@launchline/llms"
+import { buildClineSystemPrompt, isClineProvider } from "@launchline/shared"
 import type { ApiConfiguration } from "@shared/api"
 import { ClineClient } from "@shared/cline"
-import type { HistoryItem } from "@shared/HistoryItem"
-import { DEFAULT_LANGUAGE_SETTINGS, getLanguageKey, type LanguageDisplay } from "@shared/Languages"
 import { APPROVED_MODELS, ENTERPRISE_API_PROVIDER, ENTERPRISE_BRAND, findApprovedModel } from "@shared/enterprise/config"
 import { approvedModelCapabilities, resolveApprovedModel } from "@shared/enterprise/models"
+import type { HistoryItem } from "@shared/HistoryItem"
+import { DEFAULT_LANGUAGE_SETTINGS, getLanguageKey, type LanguageDisplay } from "@shared/Languages"
 import { toLegacyApiProvider } from "@shared/model-catalog/provider-helpers"
 import { Logger } from "@shared/services/Logger"
 import type { Settings } from "@shared/storage/state-keys"
@@ -1157,7 +1157,7 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 	let knownModels: Awaited<ReturnType<typeof getModelsForProvider>> | undefined
 	try {
 		// Constructing the settings manager loads providers.json and models.json into
-		// the @cline/llms registry. Reading models from that registry ensures custom
+		// the @launchline/llms registry. Reading models from that registry ensures custom
 		// model overrides are included in the inference provider config, not just in
 		// the webview/display path.
 		getProviderSettingsManager(resolveDataDir())

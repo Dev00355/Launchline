@@ -1,12 +1,16 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import type { AgentExtension, AgentTool, BasicLogger } from "@cline/shared";
+import type {
+	AgentExtension,
+	AgentTool,
+	BasicLogger,
+} from "@launchline/shared";
 import {
 	createTool,
 	FeatureFlag,
 	getClineEnvironmentConfig,
-} from "@cline/shared";
-import { resolveClineDataDir } from "@cline/shared/storage";
+} from "@launchline/shared";
+import { resolveClineDataDir } from "@launchline/shared/storage";
 import {
 	OAuthReauthRequiredError,
 	RuntimeOAuthTokenManager,

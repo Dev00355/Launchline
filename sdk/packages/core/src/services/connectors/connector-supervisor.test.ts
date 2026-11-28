@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import type { ConnectorCliLaunchSpec } from "@cline/shared";
+import type { ConnectorCliLaunchSpec } from "@launchline/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	ConnectorSupervisor,
@@ -7,8 +7,8 @@ import {
 	RESTART_BASE_DELAY_MS,
 	RESTART_GIVE_UP_AFTER,
 	RESTART_MAX_DELAY_MS,
-	setActiveConnectorSupervisor,
 	STOP_SIGTERM_TIMEOUT_MS,
+	setActiveConnectorSupervisor,
 } from "./connector-supervisor";
 
 const mocks = vi.hoisted(() => ({

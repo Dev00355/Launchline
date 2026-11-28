@@ -22,8 +22,8 @@ const {
 	captureRemoteConfigRefresh: vi.fn(),
 }))
 
-vi.mock("@cline/core", () => ({ prepareRemoteConfigCoreIntegration }))
-vi.mock("@cline/shared", () => ({ clearMaterializedRemoteConfigRuntime }))
+vi.mock("@launchline/core", () => ({ prepareRemoteConfigCoreIntegration }))
+vi.mock("@launchline/shared", () => ({ clearMaterializedRemoteConfigRuntime }))
 vi.mock("@/services/telemetry", () => ({ telemetryService: { captureRemoteConfigRefresh } }))
 vi.mock("./utils", () => ({ applyRemoteConfig, clearRemoteConfig }))
 vi.mock("./sdk-control-plane", () => ({

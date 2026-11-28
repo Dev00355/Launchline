@@ -1,6 +1,6 @@
 import type { ClineMessage } from "@shared/ExtensionMessage"
-import { memo } from "react"
 import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
+import { memo } from "react"
 import { ClineError, ClineErrorType, MODEL_NOT_FOUND_GUIDANCE } from "../../../../src/services/error/ClineError"
 
 const _errorColor = "var(--vscode-errorForeground)"

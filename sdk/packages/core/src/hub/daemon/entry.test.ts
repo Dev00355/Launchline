@@ -72,8 +72,8 @@ const {
 	};
 });
 
-vi.mock("@cline/shared", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@cline/shared")>();
+vi.mock("@launchline/shared", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@launchline/shared")>();
 	return {
 		...actual,
 		initVcr: mockInitVcr,
@@ -81,7 +81,7 @@ vi.mock("@cline/shared", async (importOriginal) => {
 	};
 });
 
-vi.mock("@cline/agents", () => ({
+vi.mock("@launchline/agents", () => ({
 	AgentRuntimeAbortError: class AgentRuntimeAbortError extends Error {},
 }));
 
@@ -347,7 +347,7 @@ describe("hub daemon entry", () => {
 		// Cancelling a turn can leave provider fetches rejecting on floating
 		// promises after the run settled. None of these may kill the daemon —
 		// it hosts every resident session.
-		const { AgentRuntimeAbortError } = await import("@cline/agents");
+		const { AgentRuntimeAbortError } = await import("@launchline/agents");
 		onUnhandledRejection?.(new AgentRuntimeAbortError("run aborted"));
 		const domAbort = new Error("This operation was aborted");
 		domAbort.name = "AbortError";

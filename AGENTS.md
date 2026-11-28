@@ -1,34 +1,29 @@
-This is the **Cline** monorepo. Toolchain is **Bun 1.4.2** (package manager + task runner) with **Node >=22** as the runtime. Do not use npm/yarn/pnpm.
+This is the **Launchline** monorepo: a private, rebranded fork of Cline (Apache-2.0) that ships one product, the internal VS Code extension in `apps/vscode` (package `launchline-coder`). Toolchain is **Bun 1.4.x** (package manager + task runner) with **Node >=22** as the runtime. Do not use npm/yarn/pnpm.
 
-Don't add `.changeset/` files or other per-PR changelog entries; changesets aren't used here. Release notes are written into the relevant `CHANGELOG.md` at release time.
+Read `docs/enterprise/README.md` first: it explains the enterprise lock-down (Azure APIM + Microsoft Entra ID only, egress allowlist, removed providers/telemetry/cloud) and where the company values live (`apps/vscode/src/shared/enterprise/config.ts`).
 
-## Cloud Agent Instructions
+Don't add `.changeset/` files or other per-PR changelog entries.
 
-### Cline CLI
-- Run from source: `bun run cli` (interactive: `bun run cli -i`; one-shot: append a prompt). This resolves to `apps/cli` and **auto-spawns the `@cline/cline-hub` daemon** — you do not start the hub separately.
-- Inspect local health with `bun run cli doctor`; `bun run cli version` prints the version.
-- An actual agent turn requires an **LLM provider credential**. With no credentials the default `cline` provider fails fast with an `Unauthorized` error and the interactive TUI shows a provider sign-in screen. Configure via `cline auth` or provider env vars (e.g. `ANTHROPIC_API_KEY`, `CLINE_API_KEY`, `OPENROUTER_API_KEY`); see `apps/cli/README.md`.
+## Ground rules for changes
+- Do not reintroduce third-party LLM providers, Cline Cloud/account calls, public marketplaces or telemetry. Outbound requests must go only to the APIM gateway, Microsoft Entra ID, loopback, or admin-approved hosts (`launchline.network.allowedHosts`).
+- Model traffic must use the APIM fetch (`apps/vscode/src/enterprise/apim-fetch.ts`); never send a static API key.
+- Brand values (product name, command prefix, data dirs, rules folder) come from `config.ts`; the SDK keeps matching constants in `sdk/packages/shared/src/storage/paths.ts`.
 
-### Build / Lint / test
-- SDK packages (`@cline/shared|llms|agents|core|sdk`) resolve each other through compiled `dist/` (their `exports` point only at `dist/`, with no `development` source condition). You **must** run `bun run build:sdk` after changing SDK dependencies/source before running the CLI or SDK tests, otherwise imports fail with missing `@cline/*` / missing `dist/` errors. Running processes do **not** hot-reload SDK source changes — rebuild and restart.\
-- Known cloud-env test artifact: `@cline/core` test `src/services/workspace/workspace-manifest.test.ts > readGitWorkspaceState > prefers origin and returns the current branch` fails because cloud VMs configure git `insteadOf` rules that rewrite GitHub remotes to `https://x-access-token:...@github.com/...`. This is an environment artifact, not a code bug.
-- Some `@cline/cli` e2e assertions (`bun -F @cline/cli test:e2e`) may fail on exact tool-listing string formats; treat as pre-existing test drift, not an environment problem.
+## Layout
+- `apps/vscode/` — the extension host (`src/`) and React webview (`webview-ui/`).
+- `sdk/packages/{shared,llms,agents,core,sdk,ui}` — the SDK packages bundled into the extension, published in-repo as `@launchline/*`. Plugins written for upstream Cline that import `@cline/*` are resolved to these packages at load time.
 
-### GUI display
-- A virtual X display is live at **`DISPLAY=:1`** (the same desktop used for screenshots). GUI apps (VS Code, the Tauri desktop window) launched with `DISPLAY=:1` render there and can be screenshotted — no need to start your own `xvfb`. Prefer starting long-running GUI/dev processes in a `tmux` session (see the tmux guidance) so they survive.
+## Build / lint / test
+- `bun install`. If the `grpc-tools` protoc download is blocked, symlink a system `protoc` into `node_modules/.bun/grpc-tools@*/node_modules/grpc-tools/bin/protoc`.
+- SDK packages resolve each other through compiled `dist/`. Run `bun run build:sdk` after changing SDK source, before building or testing the extension.
+- Extension (`apps/vscode`): `bun run check-types`, `bun run lint`, `bun run test:unit`, `bunx vitest run --config vitest.config.ts`.
+- SDK: `bun run test:unit` in `sdk/packages/core`, `bunx vitest run` in `shared`, `llms`, `agents`.
+- Package: `bun run package:vsix` (repo root) → `dist/launchline-coder.vsix`, followed by `scripts/audit-egress.mjs`.
 
-### VS Code extension (`apps/vscode`, package `claude-dev`)
-Toolchain is pre-installed and persisted in the VM: generated gRPC/proto code, the bundled `ripgrep` binaries (`apps/vscode/bin/`), the built webview (`webview-ui/build`), the esbuild bundle (`dist/extension.js`), VS Code itself (`/usr/bin/code`), and the GUI system libraries its tests need.
-- **Codegen prerequisite:** `bun run protos` (from `apps/vscode`) regenerates `src/generated/*` and the webview grpc client. The `dev`, `build:webview`, and `check-types` scripts already run it, so proto changes are picked up by those commands; run it manually only if you edit `.proto` files without a full build.
-- **Build:** `bun run build:webview` (webview UI, ~15s) then `bun esbuild.mjs` (extension bundle). `bun run package` does the full production build.
-- **Run it (dev host):** `DISPLAY=:1 code --no-sandbox --user-data-dir=/tmp/vscode-userdata --extensionDevelopmentPath=/workspace/apps/vscode <some-folder>`, then click the Cline icon in the Activity Bar to open the webview. (`--no-sandbox` is required in this container.)
-- **Test:** `bun run test:unit` (bun-based, ~984 tests, no VS Code host needed). `bun run test:integration` (`@vscode/test-electron`, downloads a VS Code build, runs under the GUI libs) and `bun run test:e2e` (Playwright) exercise a real extension host — heavier, and the GUI libs for them are already installed.
-- One-time deps (already installed, listed here in case they must be recreated): ripgrep via `bun run download-ripgrep`; VS Code test GUI libs per `CONTRIBUTING.md` (`libnss3`, `libatk*`, `libgbm1`, `xvfb`, etc.).
+### Known environment-only test failures (cloud containers)
+- Tests that `chmod 0444` a file and expect a write to fail (`cline-rules`, `toggleClineRule`, two `plugin-uninstall` cases) fail when running as root.
+- `net.test.ts > treats IPv4-mapped loopback as loopback` needs IPv6 sockets.
+- `@launchline/core` `workspace-manifest.test.ts > readGitWorkspaceState > prefers origin…` fails where git `insteadOf` rewrites GitHub remotes.
 
-### Desktop app (`apps/examples/desktop-app`, package `@cline/code`)
-A Tauri v2 (Rust) shell + Next.js webview + a Bun "sidecar" backend. Rust and the Tauri Linux system libs are pre-installed and persisted.
-- **Headless (no Rust/window):** run the backend and UI separately — `bun run dev:sidecar` (Bun backend on `127.0.0.1:3126`, serves `ws://.../transport`) and `bun run dev:web` (Next.js UI on `http://localhost:3125`).
-- **Native window:** `bun run dev` (`tauri dev`) — its `beforeDevCommand` builds the sidecar binary and starts `dev:web` (`:3125`), then Rust `main.rs` spawns the sidecar; so free ports `3125`/`3126` first. Launch with `DISPLAY=:1` to see the window. A `libEGL: DRI3 error` warning is benign (software rendering) — the WebKitGTK window still renders.
-- **Rust version caveat:** the crate graph needs Cargo's `edition2024` feature, so **Rust ≥1.85** is required (the VM's base 1.83 fails with "feature `edition2024` is required"). The toolchain here was updated via `rustup default stable` (currently 1.97). First `cargo` build downloads/compiles the full Tauri crate graph (a few minutes); subsequent builds are cached.
-- **System libs (already installed):** `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`, `libxdo-dev`, `libssl-dev`, `build-essential`.
-- **Test/typecheck:** `bun run typecheck`, `bun run test:chat-ui` (Vitest). Both trigger `build:ui` first.
+## Running the extension
+`DISPLAY=:1 code --no-sandbox --user-data-dir=/tmp/vscode-userdata --extensionDevelopmentPath=$PWD/apps/vscode <folder>` (when VS Code is installed), then open the Launchline view in the Activity Bar.

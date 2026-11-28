@@ -16,7 +16,7 @@ Start here: **[docs/enterprise/README.md](docs/enterprise/README.md)** — confi
 | `apps/vscode/` | The VS Code extension (`launchline-coder`) and its React webview (`webview-ui/`) |
 | `apps/vscode/src/shared/enterprise/config.ts` | **Single source of truth** for company values (brand, APIM URL, Entra scope, approved models) |
 | `apps/vscode/src/enterprise/` | Entra ID auth, APIM fetch, egress guard, setting overrides |
-| `sdk/packages/*` | Upstream Cline SDK packages bundled into the extension (`@cline/llms` restricted to the OpenAI-compatible vendor) |
+| `sdk/packages/*` | Upstream Cline SDK packages bundled into the extension (`@launchline/llms` restricted to the OpenAI-compatible vendor) |
 
 ## Quick build
 

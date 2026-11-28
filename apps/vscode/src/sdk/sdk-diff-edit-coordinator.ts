@@ -1,4 +1,3 @@
-import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 import {
 	type ApplyPatchExecutor,
 	type ApplyPatchInput,
@@ -8,8 +7,9 @@ import {
 	type EditFileInput,
 	type EditorExecutor,
 	PatchActionType,
-} from "@cline/core"
-import type { AgentToolContext } from "@cline/shared"
+} from "@launchline/core"
+import type { AgentToolContext } from "@launchline/shared"
+import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 import * as fs from "fs/promises"
 import * as path from "path"
 import { HostProvider } from "@/hosts/host-provider"

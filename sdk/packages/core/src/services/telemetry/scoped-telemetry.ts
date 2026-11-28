@@ -4,7 +4,7 @@ import type {
 	TelemetryMetadata,
 	TelemetryProperties,
 	UserContext,
-} from "@cline/shared";
+} from "@launchline/shared";
 import { resolveClientSessionSource } from "../../session/history-origin";
 
 /**

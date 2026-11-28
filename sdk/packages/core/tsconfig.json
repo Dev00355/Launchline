@@ -4,17 +4,17 @@
 		"rootDir": "..",
 		"noEmit": true,
 		"paths": {
-			"@cline/agents": ["../agents/src/index.ts"],
-			"@cline/agents/*": ["../agents/src/*", "../agents/src/*/index.ts"],
-			"@cline/llms": ["../llms/src/index.ts"],
-			"@cline/llms/browser": ["../llms/src/index.browser.ts"],
-			"@cline/shared": ["../shared/src/index.ts"],
-			"@cline/shared/automation": ["../shared/src/automation/index.ts"],
-			"@cline/shared/browser": ["../shared/src/index.browser.ts"],
-			"@cline/shared/db": ["../shared/src/db/index.ts"],
-			"@cline/shared/storage": ["../shared/src/storage/index.ts"],
-			"@cline/shared/types": ["../shared/src/types/index.ts"],
-			"@cline/shared/*": ["../shared/src/*", "../shared/src/*/index.ts"]
+			"@launchline/agents": ["../agents/src/index.ts"],
+			"@launchline/agents/*": ["../agents/src/*", "../agents/src/*/index.ts"],
+			"@launchline/llms": ["../llms/src/index.ts"],
+			"@launchline/llms/browser": ["../llms/src/index.browser.ts"],
+			"@launchline/shared": ["../shared/src/index.ts"],
+			"@launchline/shared/automation": ["../shared/src/automation/index.ts"],
+			"@launchline/shared/browser": ["../shared/src/index.browser.ts"],
+			"@launchline/shared/db": ["../shared/src/db/index.ts"],
+			"@launchline/shared/storage": ["../shared/src/storage/index.ts"],
+			"@launchline/shared/types": ["../shared/src/types/index.ts"],
+			"@launchline/shared/*": ["../shared/src/*", "../shared/src/*/index.ts"]
 		}
 	},
 	"include": ["src/**/*"],

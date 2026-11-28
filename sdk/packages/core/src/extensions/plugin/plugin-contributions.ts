@@ -9,7 +9,7 @@ import type {
 	Message,
 	PluginStatusRecord,
 	SessionPluginIssue,
-} from "@cline/shared";
+} from "@launchline/shared";
 import {
 	type PluginExecutionMode,
 	resolvePluginExecutionMode,

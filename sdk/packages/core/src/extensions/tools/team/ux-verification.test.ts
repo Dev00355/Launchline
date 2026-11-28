@@ -1,5 +1,5 @@
-import { AgentRuntime } from "@cline/agents";
-import type { AgentModel, ToolPolicy } from "@cline/shared";
+import { AgentRuntime } from "@launchline/agents";
+import type { AgentModel, ToolPolicy } from "@launchline/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createUxVerifierTool } from "./ux-verification";
 

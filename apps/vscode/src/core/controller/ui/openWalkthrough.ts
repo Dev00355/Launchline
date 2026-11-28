@@ -1,7 +1,7 @@
+import { ENTERPRISE_WALKTHROUGH_ID } from "@shared/enterprise/config"
 import type { EmptyRequest } from "@shared/proto/cline/common"
 import { Empty } from "@shared/proto/cline/common"
 import * as vscode from "vscode"
-import { ENTERPRISE_WALKTHROUGH_ID } from "@shared/enterprise/config"
 import { ExtensionRegistryInfo } from "@/registry"
 import { telemetryService } from "@/services/telemetry"
 import { Logger } from "@/shared/services/Logger"

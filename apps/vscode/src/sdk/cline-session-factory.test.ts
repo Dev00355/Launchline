@@ -1,8 +1,8 @@
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import type { CoreSessionConfig } from "@cline/core"
-import * as LlmsModels from "@cline/llms"
+import type { CoreSessionConfig } from "@launchline/core"
+import * as LlmsModels from "@launchline/llms"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
 	buildResumeSessionInput,
@@ -528,11 +528,11 @@ describe("buildSessionConfig", () => {
 		// The mocked-manager tests above cannot catch a mirror payload that the
 		// real ProviderSettingsSchema.parse would reject (the resolver swallows
 		// save failures), so exercise the real manager against a temp file.
-		// Import the built package by file path: the bare "@cline/core"
+		// Import the built package by file path: the bare "@launchline/core"
 		// specifier is aliased to an in-memory stub in vitest.config.ts (which
 		// validates nothing), and importing SDK *source* would pull it into
 		// this project's tsc program (TS6059: outside rootDir).
-		const { ProviderSettingsManager } = await import("../../node_modules/@cline/core/dist/index.js")
+		const { ProviderSettingsManager } = await import("../../node_modules/@launchline/core/dist/index.js")
 		const realManager = new ProviderSettingsManager({
 			filePath: path.join(tempDir, "settings", "providers.json"),
 		})
@@ -573,7 +573,7 @@ describe("buildSessionConfig", () => {
 		// what is shown for every pick, including after clearing back to the
 		// provider default. Uses the real manager so the schema round-trip of
 		// each saved shape is exercised (see the Azure round-trip test above).
-		const { ProviderSettingsManager } = await import("../../node_modules/@cline/core/dist/index.js")
+		const { ProviderSettingsManager } = await import("../../node_modules/@launchline/core/dist/index.js")
 		const realManager = new ProviderSettingsManager({
 			filePath: path.join(tempDir, "settings", "providers.json"),
 		})

@@ -1,4 +1,4 @@
-import type { AutomationEventEnvelope, BasicLogger } from "@cline/shared";
+import type { AutomationEventEnvelope, BasicLogger } from "@launchline/shared";
 import type {
 	CronEventLogRecord,
 	CronRunRecord,

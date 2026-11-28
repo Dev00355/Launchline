@@ -1,7 +1,7 @@
-import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
-import type { AgentMode } from "@cline/shared"
 import { HostProvider } from "@hosts/host-provider"
+import type { AgentMode } from "@launchline/shared"
 import type { BrowserSettings } from "@shared/BrowserSettings"
+import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 import { ShowMessageType } from "@shared/proto/host/window"
 import type { TaskFeedbackType } from "@shared/WebviewMessage"
 import * as os from "os"
@@ -436,11 +436,11 @@ export class TelemetryService {
 	 * this file have no caller on this line but are called on
 	 * `legacy-extension`. They are kept, not deleted: the signals they emit
 	 * originate in this bundle (webview UI, VS Code storage, host terminal,
-	 * checkpoints, legacy-task migration), so @cline/core cannot
+	 * checkpoints, legacy-task migration), so @launchline/core cannot
 	 * emit them and the missing piece is a call site here. Tracked in
 	 * https://linear.app/cline-bot/issue/ENG-2401
 	 *
-	 * Anything whose event @cline/core already emits was deleted instead: a
+	 * Anything whose event @launchline/core already emits was deleted instead: a
 	 * second capture path for a core-owned event is how the
 	 * task.provider_api_error double-emission happened (cline/cline#12820).
 	 *

@@ -17,7 +17,8 @@ export interface ClineEnvironmentConfig {
  * TLD (RFC 2606), which can never resolve, so any leftover cloud call fails
  * locally instead of reaching a public endpoint.
  */
-export const CLINE_CLOUD_DISABLED_BASE_URL = "https://cline-cloud.disabled.invalid";
+export const CLINE_CLOUD_DISABLED_BASE_URL =
+	"https://cline-cloud.disabled.invalid";
 
 const DISABLED_CLOUD_ENVIRONMENT = {
 	appBaseUrl: CLINE_CLOUD_DISABLED_BASE_URL,
@@ -56,7 +57,7 @@ function normalizeClineEnvironment(
 
 function readProcessEnv(): NodeJS.ProcessEnv {
 	// `process` may be absent in browser-style runtimes (this module ships
-	// from the browser entry of `@cline/shared`). Treat its absence as "no
+	// from the browser entry of `@launchline/shared`). Treat its absence as "no
 	// env vars set" so callers always get a deterministic default.
 	if (typeof process === "undefined" || !process?.env) {
 		return {};

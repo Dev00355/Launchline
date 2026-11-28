@@ -1,8 +1,8 @@
-import type * as LlmsProviders from "@cline/llms";
+import type * as LlmsProviders from "@launchline/llms";
 import {
 	estimateRequestInputTokens,
 	type MessageWithMetadata,
-} from "@cline/shared";
+} from "@launchline/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	createSessionCompactionState,
@@ -32,7 +32,7 @@ type FakeChunk = Record<string, unknown>;
 
 const createHandlerMock = vi.fn();
 
-vi.mock("@cline/llms", () => ({
+vi.mock("@launchline/llms", () => ({
 	createHandlerAsync: (config: unknown) => createHandlerMock(config),
 }));
 

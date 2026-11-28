@@ -1,10 +1,10 @@
-/** @deprecated Import from `@cline/shared`; kept for compatibility. */
+/** @deprecated Import from `@launchline/shared`; kept for compatibility. */
 export {
 	ANTHROPIC_DEFAULT_MODEL_ID,
 	CLINE_DEFAULT_MODEL_ID,
 	type ProviderLocalCli,
 	resolveProviderLocalCli,
-} from "@cline/shared";
+} from "@launchline/shared";
 export type {
 	GetModelsForProviderOptions,
 	ModelCollection,

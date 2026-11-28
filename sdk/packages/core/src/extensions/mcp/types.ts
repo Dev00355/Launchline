@@ -1,4 +1,4 @@
-import type { AgentToolContext } from "@cline/shared";
+import type { AgentToolContext } from "@launchline/shared";
 
 /**
  * Tool behavior hints as declared by the server (MCP `ToolAnnotations`).

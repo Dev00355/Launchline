@@ -5,7 +5,7 @@ import type {
 	GatewayProviderSettings,
 	ProviderCapability,
 	ProviderConfigField,
-} from "@cline/shared";
+} from "@launchline/shared";
 import type {
 	ModelInfo,
 	ProviderClient,

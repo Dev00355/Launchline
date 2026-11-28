@@ -31,7 +31,7 @@ export function toOpenAiCompatibleModelInfo(model: ApprovedModel): OpenAiCompati
 	}
 }
 
-/** SDK capability list (`@cline/shared` ModelCapability values) for a model. */
+/** SDK capability list (`@launchline/shared` ModelCapability values) for a model. */
 export function approvedModelCapabilities(model: ApprovedModel): string[] {
 	const capabilities = ["streaming"]
 	if (model.supportsTools) capabilities.push("tools")

@@ -6,8 +6,8 @@ import {
 	CONFIGURABLE_MODEL_TOOL_NAMES,
 	type ConfigurableModelToolName,
 	type ModelToolSettings,
-} from "@cline/shared";
-import { resolveGlobalSettingsPath } from "@cline/shared/storage";
+} from "@launchline/shared";
+import { resolveGlobalSettingsPath } from "@launchline/shared/storage";
 import { z } from "zod";
 
 type AgentExtension = NonNullable<AgentConfig["extensions"]>[number];

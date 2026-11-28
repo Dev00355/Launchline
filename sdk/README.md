@@ -21,7 +21,7 @@
 The Cline SDK is a TypeScript framework for building AI agents that can edit files, run shell commands, browse the web, call APIs, and use any custom tool you give them. It's the same engine that powers [Cline](https://github.com/cline/cline), packaged as a library you can embed in your own applications.
 
 ```typescript
-import { Agent } from "@cline/sdk"
+import { Agent } from "@launchline/sdk"
 
 const agent = new Agent({
   providerId: "cline",
@@ -39,7 +39,7 @@ That's it. The agent streams its response, calls tools if you give it any, and r
 ## Install
 
 ```bash
-npm install @cline/sdk
+npm install @launchline/sdk
 ```
 
 ## SDK Skill
@@ -96,7 +96,7 @@ Explore full working examples in [`examples/`](examples) and app examples in [`a
 Tools are how agents interact with the world. Define a tool with a name, a description the model reads, a JSON Schema for inputs, and a function that does the work:
 
 ```typescript
-import { createTool } from "@cline/sdk"
+import { createTool } from "@launchline/sdk"
 
 const deploy = createTool({
   name: "deploy",
@@ -185,7 +185,7 @@ const metrics: AgentPlugin = {
 When you need session persistence, built-in tools, config discovery, and multi-process support, use `ClineCore`:
 
 ```typescript
-import { ClineCore } from "@cline/sdk"
+import { ClineCore } from "@launchline/sdk"
 
 const cline = await ClineCore.create({ clientName: "my-app" })
 
@@ -246,13 +246,13 @@ The SDK is a layered stack. Use as much or as little as you need:
 
 | Package | What it does |
 |---------|-------------|
-| `@cline/sdk` | Everything you need -- install this one |
-| `@cline/core` | Sessions, persistence, built-in tools, config discovery, RPC |
-| `@cline/agents` | Stateless agent loop with tool execution and streaming |
-| `@cline/llms` | LLM provider gateway (Anthropic, OpenAI, Google, Bedrock, Mistral, and more) |
-| `@cline/shared` | Types, tool creation helpers, hook engine |
+| `@launchline/sdk` | Everything you need -- install this one |
+| `@launchline/core` | Sessions, persistence, built-in tools, config discovery, RPC |
+| `@launchline/agents` | Stateless agent loop with tool execution and streaming |
+| `@launchline/llms` | LLM provider gateway (Anthropic, OpenAI, Google, Bedrock, Mistral, and more) |
+| `@launchline/shared` | Types, tool creation helpers, hook engine |
 
-`@cline/sdk` is an alias for `@cline/core` that re-exports from all packages, so a single install gives you the full API. The individual packages are available if you want a minimal dependency footprint.
+`@launchline/sdk` is an alias for `@launchline/core` that re-exports from all packages, so a single install gives you the full API. The individual packages are available if you want a minimal dependency footprint.
 
 ## CLI
 

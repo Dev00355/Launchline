@@ -2,7 +2,7 @@ import type {
 	BasicLogger,
 	ContentBlock,
 	MessageWithMetadata,
-} from "@cline/shared";
+} from "@launchline/shared";
 import { getUserRunSpan } from "../../session/user-run-messages";
 import type {
 	CoreCompactionContext,

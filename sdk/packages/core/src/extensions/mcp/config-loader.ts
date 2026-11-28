@@ -13,12 +13,12 @@ import {
 import { dirname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
-import type { BasicLogger } from "@cline/shared";
+import type { BasicLogger } from "@launchline/shared";
 import {
 	isMcpTimeoutConfigured,
 	resolveMcpTimeoutSeconds,
-} from "@cline/shared";
-import { resolveMcpSettingsPath } from "@cline/shared/storage";
+} from "@launchline/shared";
+import { resolveMcpSettingsPath } from "@launchline/shared/storage";
 import { z } from "zod";
 import { resolveNativeMcpTransport } from "./remote-proxy";
 import type {

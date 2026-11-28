@@ -9,11 +9,11 @@ import {
 	type SupervisedConnectorOrigin,
 	type SupervisedConnectorRecord,
 	type SupervisedConnectorState,
-} from "@cline/shared";
+} from "@launchline/shared";
 import {
 	ensureParentDir,
 	resolveConnectorLogPath,
-} from "@cline/shared/storage";
+} from "@launchline/shared/storage";
 import { listActiveConnectors } from "./active-connectors";
 import {
 	disableConnectorAutostart,

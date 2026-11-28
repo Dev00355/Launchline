@@ -1,8 +1,8 @@
 import {
 	GENERATED_CLINE_RECOMMENDED_MODELS,
 	getGeneratedProviderModels,
-} from "@cline/llms";
-import { setClineClientIdentity } from "@cline/shared";
+} from "@launchline/llms";
+import { setClineClientIdentity } from "@launchline/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	applyClineFeaturedModels,
@@ -613,7 +613,10 @@ describe("resolveClineDefaultModelId", () => {
 		const fetchImpl = vi.fn(
 			async () =>
 				new Response(
-					JSON.stringify({ free: [{ id: "cline-free/live" }], recommended: [] }),
+					JSON.stringify({
+						free: [{ id: "cline-free/live" }],
+						recommended: [],
+					}),
 					{ status: 200 },
 				),
 		) as unknown as typeof fetch;

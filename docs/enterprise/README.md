@@ -2,7 +2,7 @@
 
 Launchline is a private fork of [Cline](https://github.com/cline/cline) v4.1.28 (Apache-2.0, upstream commit `cbc7d14`), rebranded for internal distribution. It routes **all LLM traffic through the company Azure API Management (APIM) gateway** fronting **Azure AI Foundry**, authenticates developers with **Microsoft Entra ID**, and contains **no third-party LLM providers, no Cline Cloud, no public MCP marketplace and no public telemetry**.
 
-> Upstream v4 moved inference into the `@cline/llms` SDK package, so several paths in the original spec (`src/api/providers/openai.ts`, `buildApiHandler()` in `src/api/index.ts`) no longer exist. The table in [§6](#6-spec-traceability) maps every spec item to the file that implements it.
+> Upstream v4 moved inference into the `@launchline/llms` SDK package, so several paths in the original spec (`src/api/providers/openai.ts`, `buildApiHandler()` in `src/api/index.ts`) no longer exist. The table in [§6](#6-spec-traceability) maps every spec item to the file that implements it.
 
 ---
 
@@ -61,7 +61,7 @@ Extension host ── StateManager.getApiConfiguration()  ← overlay: provider=
    │                                  • 401/403 → actionable "az login / Sign in with Microsoft" message
    └─ egress guard (esbuild `inject` + @/shared/net + axios interceptor) on *every* fetch in the bundle:
           allowed = APIM host, login.microsoftonline.com, login.windows.net, loopback, launchline.network.allowedHosts
-@cline/llms: only the OpenAI-compatible vendor is compiled in; only provider id "openai-compatible" can be instantiated
+@launchline/llms: only the OpenAI-compatible vendor is compiled in; only provider id "openai-compatible" can be instantiated
 ```
 
 - **Entra ID** ([`src/enterprise/entra-auth.ts`](../../apps/vscode/src/enterprise/entra-auth.ts)): `DefaultAzureCredential` (env → workload identity → managed identity → Azure CLI → Azure Developer CLI → Azure PowerShell), then a silent VS Code Microsoft-account session. Tokens are cached until 5 minutes before expiry. The command **Launchline: Sign in with Microsoft** starts an interactive VS Code Microsoft sign-in.
@@ -73,7 +73,7 @@ Extension host ── StateManager.getApiConfiguration()  ← overlay: provider=
 
 | Area | Change |
 | --- | --- |
-| LLM providers | `@cline/llms` vendors deleted (Anthropic, Bedrock, Vertex, Gemini, Mistral, Ollama, Cline/ClinePass, OpenAI Responses/Codex, community/CLI bridges, SAP, Dify); OpenRouter/Vercel transports removed from the OpenAI-compatible vendor; npm deps dropped; hosted transcription stubbed |
+| LLM providers | `@launchline/llms` vendors deleted (Anthropic, Bedrock, Vertex, Gemini, Mistral, Ollama, Cline/ClinePass, OpenAI Responses/Codex, community/CLI bridges, SAP, Dify); OpenRouter/Vercel transports removed from the OpenAI-compatible vendor; npm deps dropped; hosted transcription stubbed |
 | Provider UI | Provider dropdown, API key inputs and all per-provider settings/model pickers deleted; `ApiOptions` is a locked panel (gateway, Entra ID status, approved model, reasoning effort) |
 | Cline account | `AccountView`, `ClineAccountInfoCard`, onboarding/sign-in, account navbar/title button, credit/ClinePass error rows deleted; login RPC handlers (Cline, OpenRouter, Requesty, Hicap, Codex, OCA) throw `FeatureDisabledError`; deep-link auth callbacks removed |
 | Cloud | Cloud sessions forced off; Cloud model tab and toggle removed |
@@ -103,6 +103,10 @@ Kept intentionally: user-configured local MCP servers, the `fetch_web_content` t
 
 The SDK constant `ENTERPRISE_RULES_DIR_NAME` (`sdk/packages/shared/src/storage/paths.ts`) must stay equal to the one in `config.ts`.
 
+## 3b. Package names
+
+The SDK packages are named `@launchline/shared`, `@launchline/llms`, `@launchline/agents`, `@launchline/core`, `@launchline/sdk` and `@launchline/ui` (upstream: `@cline/*`); the packaged plugin runtime ships them under `dist/plugin-runtime/node_modules/@launchline/`. For compatibility, plugins that import `@cline/*` (written for upstream Cline) are resolved to the matching `@launchline/*` package, and `@cline/*` dependencies in installed plugins are treated as host-provided. Code identifiers (`ClineCore`, `ClineMessage`, …) and the internal webview protocol (`cline.*` services) are unchanged; they are not visible to users.
+
 ## 4. Build, test, package
 
 Requirements: Bun 1.4.x, Node ≥ 22.
@@ -125,8 +129,8 @@ Install for testing: `code --install-extension dist/launchline-coder.vsix`.
 ### Status at hand-off (this commit)
 
 - `check-types`, `lint`: pass.
-- `@cline/llms`: 648/648 pass; `@cline/shared`: 522 pass; `@cline/agents`: 160/160 pass.
-- `@cline/core`: 3520 pass, 3 fail — two need read-only files (root ignores `chmod`) and one is the cloud-VM git-remote artifact noted in `AGENTS.md`.
+- `@launchline/llms`: 648/648 pass; `@launchline/shared`: 522 pass; `@launchline/agents`: 160/160 pass.
+- `@launchline/core`: 3521 pass, 3 fail — two need read-only files (root ignores `chmod`) and one is the cloud-VM git-remote artifact noted in `AGENTS.md`.
 - Extension `test:unit`: 1164 pass, 2 fail — both create a read-only file with `chmod 0444` and expect the write to fail; the build container runs as root, which ignores file permissions. Not related to the fork.
 - Extension vitest suites: 1453 pass, 1 fail — `IPv4-mapped loopback` needs IPv6 sockets, which the build container lacks (`EAFNOSUPPORT`).
 - Upstream tests that asserted the removed multi-provider / Cline Cloud / banner / remote-config behaviour were removed or rewritten; new tests cover the APIM fetch, Entra ID auth, egress guard and the locked configuration (`src/enterprise/enterprise.test.ts`).

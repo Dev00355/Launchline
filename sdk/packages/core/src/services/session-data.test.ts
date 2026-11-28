@@ -1,6 +1,9 @@
-import type { MessageWithMetadata } from "@cline/llms";
-import type { AgentResult } from "@cline/shared";
-import { formatModeSwitchNotice, formatUserInputBlock } from "@cline/shared";
+import type { MessageWithMetadata } from "@launchline/llms";
+import type { AgentResult } from "@launchline/shared";
+import {
+	formatModeSwitchNotice,
+	formatUserInputBlock,
+} from "@launchline/shared";
 import { describe, expect, it } from "vitest";
 import { withSessionHistoryOriginMetadata } from "../session/history-origin";
 import { makeSubSessionId } from "../session/models/session-graph";

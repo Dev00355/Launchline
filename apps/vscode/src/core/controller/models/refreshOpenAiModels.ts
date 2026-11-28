@@ -1,5 +1,5 @@
-import { StringArray } from "@shared/proto/cline/common"
 import { APPROVED_MODELS } from "@shared/enterprise/config"
+import { StringArray } from "@shared/proto/cline/common"
 import { OpenAiModelsRequest } from "@shared/proto/cline/models"
 import { Controller } from ".."
 

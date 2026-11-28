@@ -1,8 +1,8 @@
-import { assertEgressAllowed } from "@/enterprise/egress-guard"
 import * as cheerio from "cheerio"
 import { Browser, Page } from "puppeteer-core"
 import TurndownService from "turndown"
 import { StateManager } from "@/core/storage/StateManager"
+import { assertEgressAllowed } from "@/enterprise/egress-guard"
 import { ensureChromiumExists } from "./utils"
 
 export class UrlContentFetcher {

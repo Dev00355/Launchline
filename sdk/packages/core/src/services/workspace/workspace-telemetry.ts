@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { ITelemetryService, WorkspaceInfo } from "@cline/shared";
+import type { ITelemetryService, WorkspaceInfo } from "@launchline/shared";
 import {
 	captureWorkspaceInitError,
 	captureWorkspaceInitialized,

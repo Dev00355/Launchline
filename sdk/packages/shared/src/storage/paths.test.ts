@@ -267,7 +267,14 @@ describe("storage path resolution", () => {
 				globalPaths.filter(
 					(candidate) =>
 						candidate ===
-						join("/tmp", "user", "OneDrive", "Documents", "Launchline", "Rules"),
+						join(
+							"/tmp",
+							"user",
+							"OneDrive",
+							"Documents",
+							"Launchline",
+							"Rules",
+						),
 				),
 			).toHaveLength(1);
 			expect(resolveRulesConfigSearchPaths("/repo/demo")).toContain(

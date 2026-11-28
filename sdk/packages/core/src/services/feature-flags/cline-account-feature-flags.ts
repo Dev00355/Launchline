@@ -1,4 +1,4 @@
-import type { FeatureFlag } from "@cline/shared";
+import type { FeatureFlag } from "@launchline/shared";
 
 /**
  * Enterprise build: remote, account-scoped feature flags (previously evaluated

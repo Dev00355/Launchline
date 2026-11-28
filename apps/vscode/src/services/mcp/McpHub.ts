@@ -1,9 +1,8 @@
-import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 import { setTimeout as setTimeoutPromise } from "node:timers/promises"
-import type { AgentMode } from "@cline/shared"
 import { sendMcpServersUpdate } from "@core/controller/mcp/subscribeToMcpServers"
 import { getMcpSettingsFilePath as getMcpSettingsFilePathHelper } from "@core/storage/disk"
 import { StateManager } from "@core/storage/StateManager"
+import type { AgentMode } from "@launchline/shared"
 import { UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js"
 import { Client } from "@modelcontextprotocol/sdk/client/index.js"
 import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js"
@@ -23,6 +22,7 @@ import {
 	ResourceListChangedNotificationSchema,
 	ToolListChangedNotificationSchema,
 } from "@modelcontextprotocol/sdk/types.js"
+import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 import {
 	MAX_MCP_TIMEOUT_SECONDS,
 	type McpPrompt,

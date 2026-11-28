@@ -1,10 +1,10 @@
-import type { MessageWithMetadata } from "@cline/llms";
+import type { MessageWithMetadata } from "@launchline/llms";
 import type {
 	AgentConfig,
 	AutomationEventEnvelope,
 	BasicLogger,
 	ITelemetryService,
-} from "@cline/shared";
+} from "@launchline/shared";
 import type { CronEventSuppression } from "../cron/events/cron-event-ingress";
 import type {
 	CronEventLogRecord,
@@ -259,7 +259,7 @@ export interface ClineCoreOptions {
 	 *   - `startHubServer({ fetch })` / `ensureHubServer({ fetch })` from
 	 *     `@cline/hub`
 	 *   - `createLocalHubScheduleRuntimeHandlers({ fetch })` from
-	 *     `@cline/core/hub` for the scheduler
+	 *     `@launchline/core/hub` for the scheduler
 	 */
 	fetch?: typeof fetch;
 	/**

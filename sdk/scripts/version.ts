@@ -112,7 +112,7 @@ if (!values.dry) {
 	// dependency, so the release would ship versions CI never tested.
 	await runCommandOrThrow(["bun", "install", "--lockfile-only"], root);
 	await runCommandOrThrow(
-		["bun", "-F", "@cline/llms", "generate:models"],
+		["bun", "-F", "@launchline/llms", "generate:models"],
 		root,
 	);
 	await runCommandOrThrow(["bun", "format", "--write"], root);

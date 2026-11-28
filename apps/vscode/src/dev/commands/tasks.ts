@@ -1,6 +1,6 @@
-import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 import { Controller } from "@core/controller"
 import { ClineMessage } from "@shared/ExtensionMessage"
+import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 import { HistoryItem } from "@shared/HistoryItem"
 import * as fs from "fs/promises"
 import * as path from "path"

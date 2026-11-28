@@ -10,11 +10,11 @@ This repo is a WIP framework for building and orchestrating AI agents. Full refa
 
 | Package | Owns |
 |---------|------|
-| `@cline/shared` | Contracts, schemas, path helpers, hook engine, extension registry |
-| `@cline/llms` | Provider settings, model catalogs, manifests, handler creation |
-| `@cline/agents` | Stateless agent loop, tool orchestration, hook/extension runtime |
-| `@cline/core` | Stateful orchestration, session lifecycle, storage, config, telemetry, hub runtime services, hub discovery, detached daemon, and hub client adapters (`@cline/core/hub`, `@cline/core/hub/daemon-entry`) |
-| `@cline/ui` | Shared web theme and reusable agent UI React components |
+| `@launchline/shared` | Contracts, schemas, path helpers, hook engine, extension registry |
+| `@launchline/llms` | Provider settings, model catalogs, manifests, handler creation |
+| `@launchline/agents` | Stateless agent loop, tool orchestration, hook/extension runtime |
+| `@launchline/core` | Stateful orchestration, session lifecycle, storage, config, telemetry, hub runtime services, hub discovery, detached daemon, and hub client adapters (`@launchline/core/hub`, `@launchline/core/hub/daemon-entry`) |
+| `@launchline/ui` | Shared web theme and reusable agent UI React components |
 
 ### Apps
 
@@ -42,8 +42,8 @@ This repo is a WIP framework for building and orchestrating AI agents. Full refa
 Package-scoped commands:
 
 ```sh
-bun -F @cline/core build|test|typecheck
-bun -F @cline/agents build|test|typecheck
+bun -F @launchline/core build|test|typecheck
+bun -F @launchline/agents build|test|typecheck
 ```
 
 ### Rebuilding
@@ -181,7 +181,7 @@ tar -xOf "$tmpdir"/*.tgz package/package.json | jq '.version, .dependencies'
 Check installed versions in a consuming project:
 
 ```sh
-bun pm ls @cline/core @cline/agents @cline/llms
+bun pm ls @launchline/core @launchline/agents @launchline/llms
 ```
 
 ### CI

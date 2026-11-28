@@ -1,4 +1,4 @@
-import type { AgentMode } from "@cline/shared";
+import type { AgentMode } from "@launchline/shared";
 import {
 	AGENT_UNEXPECTED_REASONING_TOKENS_EVENT,
 	type CaptureAgentUnexpectedReasoningTokensInput,
@@ -14,7 +14,7 @@ import {
 	TASK_PROVIDER_STREAM_FAILED_EVENT,
 	TASK_PROVIDER_STREAM_STARTED_EVENT,
 	type TelemetryProperties,
-} from "@cline/shared";
+} from "@launchline/shared";
 import type {
 	CoreCompactionBudgetPolicyIntent,
 	CoreCompactionLiveTailHandling,

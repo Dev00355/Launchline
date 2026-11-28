@@ -1,4 +1,7 @@
-import { EMPTY_CONTENT_TEXT, type MessageWithMetadata } from "@cline/shared";
+import {
+	EMPTY_CONTENT_TEXT,
+	type MessageWithMetadata,
+} from "@launchline/shared";
 import { describe, expect, it } from "vitest";
 import { projectSessionMessagesForDisplay } from "../../session/display-messages";
 import {

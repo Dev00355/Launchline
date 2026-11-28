@@ -1,10 +1,10 @@
-import { AgentRuntimeAbortError } from "@cline/agents";
+import { AgentRuntimeAbortError } from "@launchline/agents";
 import {
 	captureSdkError,
 	ensureLoopbackProxyBypass,
 	initVcr,
 	resolveClineBuildEnv,
-} from "@cline/shared";
+} from "@launchline/shared";
 import {
 	resolveAgentPluginPathsWithDiagnostics,
 	resolvePluginExecutionMode,

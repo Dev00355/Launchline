@@ -13,12 +13,12 @@ import {
 import { cp, mkdir, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
-import { toPosixSeparators } from "@cline/shared";
+import { toPosixSeparators } from "@launchline/shared";
 import {
 	isPluginModulePath,
 	resolveClineDir,
 	resolvePluginModuleEntries,
-} from "@cline/shared/storage";
+} from "@launchline/shared/storage";
 import {
 	type McpServerRegistration,
 	resolveDefaultMcpSettingsPath,
@@ -99,7 +99,11 @@ const PACKAGE_DIRECTORY_NAME = "package";
 const OFFICIAL_PLUGINS_REPO = "https://github.com/cline/plugins.git";
 const REMOTE_PLUGIN_FETCH_TIMEOUT_MS = 30_000;
 const REMOTE_PLUGIN_MAX_BYTES = 10 * 1024 * 1024;
-const HOST_PROVIDED_SDK_PREFIX = "@cline/";
+// Host-provided SDK scopes: `@launchline/*`, plus upstream `@cline/*` so plugins
+// written for Cline use the host's SDK instead of installing their own.
+const HOST_PROVIDED_SDK_PREFIXES = ["@launchline/", "@cline/"] as const;
+const isHostProvidedSdk = (name: string): boolean =>
+	HOST_PROVIDED_SDK_PREFIXES.some((prefix) => name.startsWith(prefix));
 const DEPENDENCY_FIELDS = [
 	"dependencies",
 	"devDependencies",
@@ -604,7 +608,7 @@ async function removeHostProvidedSdkDependencies(
 			continue;
 		}
 		for (const dependencyName of Object.keys(dependencies)) {
-			if (!dependencyName.startsWith(HOST_PROVIDED_SDK_PREFIX)) {
+			if (!isHostProvidedSdk(dependencyName)) {
 				continue;
 			}
 			delete dependencies[dependencyName];
@@ -617,7 +621,7 @@ async function removeHostProvidedSdkDependencies(
 	}
 	if (manifest.peerDependenciesMeta) {
 		for (const dependencyName of Object.keys(manifest.peerDependenciesMeta)) {
-			if (!dependencyName.startsWith(HOST_PROVIDED_SDK_PREFIX)) {
+			if (!isHostProvidedSdk(dependencyName)) {
 				continue;
 			}
 			delete manifest.peerDependenciesMeta[dependencyName];
@@ -641,19 +645,22 @@ function removeInstalledHostProvidedSdkDependencies(
 	packageRoot: string,
 	preservePackageName?: string,
 ): void {
-	const clineScopeDir = join(packageRoot, "node_modules", "@cline");
-	if (!existsSync(clineScopeDir)) {
-		return;
-	}
-	for (const entry of statSafeReadDir(clineScopeDir)) {
-		const packageName = `@cline/${entry.name}`;
-		if (packageName === preservePackageName) {
+	for (const scope of HOST_PROVIDED_SDK_PREFIXES) {
+		const scopeName = scope.slice(0, -1);
+		const scopeDir = join(packageRoot, "node_modules", scopeName);
+		if (!existsSync(scopeDir)) {
 			continue;
 		}
-		rmSync(join(clineScopeDir, entry.name), {
-			recursive: true,
-			force: true,
-		});
+		for (const entry of statSafeReadDir(scopeDir)) {
+			const packageName = `${scope}${entry.name}`;
+			if (packageName === preservePackageName) {
+				continue;
+			}
+			rmSync(join(scopeDir, entry.name), {
+				recursive: true,
+				force: true,
+			});
+		}
 	}
 }
 

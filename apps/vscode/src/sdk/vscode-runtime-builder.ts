@@ -1,5 +1,5 @@
-import { createMcpTools, type McpResourceReadResult, type McpToolAnnotations } from "@cline/core"
-import type { AgentMode, AgentTool, AgentToolContext } from "@cline/shared"
+import { createMcpTools, type McpResourceReadResult, type McpToolAnnotations } from "@launchline/core"
+import type { AgentMode, AgentTool, AgentToolContext } from "@launchline/shared"
 import type { VscodeTerminalManager } from "@/hosts/vscode/terminal/VscodeTerminalManager"
 import type { McpHub } from "@/services/mcp/McpHub"
 import { resolveMcpServerTimeoutMs } from "@/services/mcp/timeout"

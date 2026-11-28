@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { builtinModules, createRequire } from "node:module";
 import { dirname, extname, isAbsolute, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PLUGIN_FILE_EXTENSIONS } from "@cline/shared";
+import { PLUGIN_FILE_EXTENSIONS } from "@launchline/shared";
 
 import { resolvePluginRuntimeDirectory } from "./plugin-runtime";
 
@@ -13,20 +13,20 @@ const HOST_REQUIRE = createRequire(import.meta.url);
 const WORKSPACE_ROOT = resolve(MODULE_DIR, "..", "..", "..", "..", "..");
 const WORKSPACE_ALIASES = collectWorkspaceAliases(WORKSPACE_ROOT);
 const HOST_PROVIDED_SDK_SPECIFIERS = [
-	"@cline/sdk",
-	"@cline/agents",
-	"@cline/core",
-	"@cline/core/hub",
-	"@cline/core/hub/daemon-entry",
-	"@cline/core/telemetry",
-	"@cline/llms",
-	"@cline/llms/browser",
-	"@cline/shared",
-	"@cline/shared/automation",
-	"@cline/shared/browser",
-	"@cline/shared/storage",
-	"@cline/shared/db",
-	"@cline/shared/types",
+	"@launchline/sdk",
+	"@launchline/agents",
+	"@launchline/core",
+	"@launchline/core/hub",
+	"@launchline/core/hub/daemon-entry",
+	"@launchline/core/telemetry",
+	"@launchline/llms",
+	"@launchline/llms/browser",
+	"@launchline/shared",
+	"@launchline/shared/automation",
+	"@launchline/shared/browser",
+	"@launchline/shared/storage",
+	"@launchline/shared/db",
+	"@launchline/shared/types",
 ];
 const BUILTIN_MODULES = new Set(
 	builtinModules.flatMap((id) => [id, id.replace(/^node:/, "")]),
@@ -52,16 +52,16 @@ export interface ImportPluginModuleOptions {
 function collectWorkspaceAliases(root: string): Record<string, string> {
 	const aliases: Record<string, string> = {};
 	const candidates: Record<string, string> = {
-		"@cline/sdk": resolve(root, "packages/sdk/src/index.ts"),
-		"@cline/agents": resolve(root, "packages/agents/src/index.ts"),
-		"@cline/core": resolve(root, "packages/core/src/index.ts"),
-		"@cline/llms": resolve(root, "packages/llms/src/index.ts"),
-		"@cline/shared": resolve(root, "packages/shared/src/index.ts"),
-		"@cline/shared/storage": resolve(
+		"@launchline/sdk": resolve(root, "packages/sdk/src/index.ts"),
+		"@launchline/agents": resolve(root, "packages/agents/src/index.ts"),
+		"@launchline/core": resolve(root, "packages/core/src/index.ts"),
+		"@launchline/llms": resolve(root, "packages/llms/src/index.ts"),
+		"@launchline/shared": resolve(root, "packages/shared/src/index.ts"),
+		"@launchline/shared/storage": resolve(
 			root,
 			"packages/shared/src/storage/index.ts",
 		),
-		"@cline/shared/db": resolve(root, "packages/shared/src/db/index.ts"),
+		"@launchline/shared/db": resolve(root, "packages/shared/src/db/index.ts"),
 	};
 	for (const [key, value] of Object.entries(candidates)) {
 		if (existsSync(value)) {
@@ -213,8 +213,26 @@ function getPackageExportPath(specifier: string): string {
 	return `.${specifier.slice(packageName.length)}`;
 }
 
+/**
+ * Enterprise build: the SDK packages are published under `@launchline/*`.
+ * Plugins written against upstream Cline import `@cline/*`; those specifiers
+ * keep resolving to the host's `@launchline/*` packages.
+ */
+const LEGACY_SDK_SCOPE = "@cline/";
+const SDK_SCOPE = "@launchline/";
+
+function toHostSdkSpecifier(specifier: string): string {
+	return specifier.startsWith(LEGACY_SDK_SCOPE)
+		? SDK_SCOPE + specifier.slice(LEGACY_SDK_SCOPE.length)
+		: specifier;
+}
+
 function isClineSdkSpecifier(specifier: string): boolean {
-	return getPackageName(specifier).startsWith("@cline/");
+	const packageName = getPackageName(specifier);
+	return (
+		packageName.startsWith(SDK_SCOPE) ||
+		packageName.startsWith(LEGACY_SDK_SCOPE)
+	);
 }
 
 function hasInstalledDependency(
@@ -243,7 +261,8 @@ function resolvesFromHostRuntime(specifier: string): boolean {
 	return resolveFromHostRuntime(specifier) !== null;
 }
 
-function resolveFromHostRuntime(specifier: string): string | null {
+function resolveFromHostRuntime(requested: string): string | null {
+	const specifier = toHostSdkSpecifier(requested);
 	try {
 		return HOST_REQUIRE.resolve(specifier);
 	} catch {
@@ -772,7 +791,7 @@ export async function importPluginModule(
 		transformModules,
 		// On Bun (the packaged binary), tryNative defaults to true, which makes
 		// jiti hand the plugin path straight to Bun's `import()`. Bun then owns
-		// every nested import in the plugin, sees `import "@cline/core"` with no
+		// every nested import in the plugin, sees `import "@launchline/core"` with no
 		// node_modules adjacent to the drop-in plugin. Forcing tryNative off keeps
 		// jiti in charge so bare specifiers can be rewritten through aliases first.
 		tryNative: false,

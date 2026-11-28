@@ -7,7 +7,7 @@ import {
 	createContributionRegistry,
 	type ITelemetryService,
 	type Message,
-} from "@cline/shared";
+} from "@launchline/shared";
 import {
 	resolveAgentPluginPaths,
 	resolveAndLoadAgentPlugins,

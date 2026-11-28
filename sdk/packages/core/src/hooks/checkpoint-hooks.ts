@@ -3,8 +3,12 @@ import { createHash } from "node:crypto";
 import { mkdir, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import type { AgentHooks, BasicLogger, ITelemetryService } from "@cline/shared";
-import { resolveClineDataDir } from "@cline/shared/storage";
+import type {
+	AgentHooks,
+	BasicLogger,
+	ITelemetryService,
+} from "@launchline/shared";
+import { resolveClineDataDir } from "@launchline/shared/storage";
 import { countUserRunMessages } from "../session/user-run-messages";
 
 const execFile = promisify(execFileCallback);

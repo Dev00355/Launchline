@@ -1,18 +1,18 @@
 // Replaces classic src/core/api buildApiHandler (see origin/main).
 //
-// Builds an SDK ApiHandler (from `@cline/llms`) directly from the extension's
+// Builds an SDK ApiHandler (from `@launchline/llms`) directly from the extension's
 // legacy ApiConfiguration. This is the single inference path: the main task
 // loop runs through ClineCore (see cline-session-factory.ts), and standalone
 // utility callers (commit message generation) use the handler
 // returned here. Both share the same provider/model/key/baseUrl resolution so
 // there is no second source of truth.
 
-import { type ApiHandler, createHandler, type ProviderConfig } from "@cline/llms"
+import { type ApiHandler, createHandler, type ProviderConfig } from "@launchline/llms"
 import type { ApiConfiguration } from "@shared/api"
-import type { Mode } from "@shared/storage/types"
-import { reasoningEffortFromThinkingBudget } from "@shared/utils/reasoning-support"
 import { ENTERPRISE_API_PROVIDER } from "@shared/enterprise/config"
 import { applyEnterpriseApiConfiguration } from "@shared/enterprise/models"
+import type { Mode } from "@shared/storage/types"
+import { reasoningEffortFromThinkingBudget } from "@shared/utils/reasoning-support"
 import { getEnterpriseNetworkConfig } from "@/enterprise/settings"
 import {
 	type HostClientContext,

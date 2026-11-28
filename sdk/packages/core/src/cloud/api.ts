@@ -3,7 +3,7 @@ import {
 	type AgentMode,
 	decodeJwtPayload,
 	type MessageWithMetadata,
-} from "@cline/shared";
+} from "@launchline/shared";
 import {
 	ArtifactDownloadSchema,
 	artifactDownloadPath,

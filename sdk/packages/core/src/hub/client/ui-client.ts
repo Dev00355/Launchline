@@ -5,7 +5,7 @@ import type {
 	HubUINotifyPayload,
 	HubUIShowWindowPayload,
 	SessionRecord,
-} from "@cline/shared";
+} from "@launchline/shared";
 import type {
 	CoreSettingsMutationResult,
 	CoreSettingsToggleInput,

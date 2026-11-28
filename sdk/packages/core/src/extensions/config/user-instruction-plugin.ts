@@ -1,4 +1,4 @@
-import type { AgentExtension, AgentTool } from "@cline/shared";
+import type { AgentExtension, AgentTool } from "@launchline/shared";
 import { loadRulesForSystemPromptFromWatcher } from "../../runtime/safety/rules";
 import {
 	createSkillsTool,

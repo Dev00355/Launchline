@@ -1,4 +1,4 @@
-import type { GatewayProviderManifest } from "@cline/shared";
+import type { GatewayProviderManifest } from "@launchline/shared";
 import { describe, expect, it } from "vitest";
 import { BUILTIN_PROVIDER_MANIFESTS_BY_ID } from "./builtins";
 import {

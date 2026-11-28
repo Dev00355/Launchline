@@ -1,5 +1,5 @@
-import type * as LlmsProviders from "@cline/llms";
-import type { ITelemetryService } from "@cline/shared";
+import type * as LlmsProviders from "@launchline/llms";
+import type { ITelemetryService } from "@launchline/shared";
 import type {
 	CheckpointEntry,
 	CheckpointMetadata,

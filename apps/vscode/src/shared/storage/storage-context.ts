@@ -1,7 +1,7 @@
-import { ENTERPRISE_HOME_DIR_NAME } from "@shared/enterprise/config"
 import fsSync from "node:fs"
 import os from "node:os"
 import path from "node:path"
+import { ENTERPRISE_HOME_DIR_NAME } from "@shared/enterprise/config"
 import { ClineFileStorage } from "./ClineFileStorage"
 import { ClineMemento } from "./ClineStorage"
 

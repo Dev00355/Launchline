@@ -523,7 +523,11 @@ export function resolveHooksConfigSearchPaths(
 	if (workspacePath) {
 		hooks.push(
 			join(workspacePath, DEPRECATED_CONFIG_DIR, HOOKS_CONFIG_DIRECTORY_NAME),
-			join(workspacePath, ENTERPRISE_RULES_DIR_NAME, HOOKS_CONFIG_DIRECTORY_NAME),
+			join(
+				workspacePath,
+				ENTERPRISE_RULES_DIR_NAME,
+				HOOKS_CONFIG_DIRECTORY_NAME,
+			),
 			join(workspacePath, CLINE_CONFIG_DIR, HOOKS_CONFIG_DIRECTORY_NAME),
 		);
 	}
@@ -628,10 +632,18 @@ export function resolveWorkflowsConfigSearchPaths(
 ): string[] {
 	return dedupePaths([
 		workspacePath
-			? join(workspacePath, DEPRECATED_CONFIG_DIR, WORKFLOWS_CONFIG_DIRECTORY_NAME)
+			? join(
+					workspacePath,
+					DEPRECATED_CONFIG_DIR,
+					WORKFLOWS_CONFIG_DIRECTORY_NAME,
+				)
 			: "",
 		workspacePath
-			? join(workspacePath, ENTERPRISE_RULES_DIR_NAME, WORKFLOWS_CONFIG_DIRECTORY_NAME)
+			? join(
+					workspacePath,
+					ENTERPRISE_RULES_DIR_NAME,
+					WORKFLOWS_CONFIG_DIRECTORY_NAME,
+				)
 			: "",
 		resolveDocumentsExtensionPath("Workflows"),
 		join(resolveClineDir(), WORKFLOWS_CONFIG_DIRECTORY_NAME),

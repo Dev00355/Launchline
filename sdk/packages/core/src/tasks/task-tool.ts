@@ -1,5 +1,5 @@
-import type { AgentExtension, AgentTool } from "@cline/shared";
-import { createTool, zodToJsonSchema } from "@cline/shared";
+import type { AgentExtension, AgentTool } from "@launchline/shared";
+import { createTool, zodToJsonSchema } from "@launchline/shared";
 import { z } from "zod";
 import {
 	executeScheduleOperation,

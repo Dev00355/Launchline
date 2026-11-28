@@ -262,7 +262,7 @@ export interface AgentExtensionRegistry<TTool = AgentTool, TMessage = unknown> {
  *
  * Hook handler properties are typed `unknown` here so that the generic base
  * interface stays free of agent-specific imports. Concrete extension types
- * (e.g. `AgentExtension` in `@cline/agents`) narrow them to the correct
+ * (e.g. `AgentExtension` in `@launchline/agents`) narrow them to the correct
  * context and return types.
  */
 export interface ContributionRegistryExtension<
@@ -276,7 +276,7 @@ export interface ContributionRegistryExtension<
 	manifest: PluginManifest;
 	/** Indicates whether this extension is disabled. Disabled extensions are ignored during setup. */
 	disabled?: boolean;
-	/** Runtime-native hooks consumed directly by `@cline/agents`. */
+	/** Runtime-native hooks consumed directly by `@launchline/agents`. */
 	hooks?: AgentExtensionHooks;
 	/**
 	 * Called once during registry setup to register tools, commands, and other

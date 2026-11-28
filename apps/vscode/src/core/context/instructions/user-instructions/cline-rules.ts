@@ -1,6 +1,6 @@
-import { resolveGlobalRulesConfigPaths, resolveWorkspaceRulesConfigPaths } from "@cline/shared/storage"
 import { combineRuleToggles, synchronizeRuleToggles } from "@core/context/instructions/user-instructions/rule-helpers"
 import { ensureRulesDirectoryExists, GlobalFileNames } from "@core/storage/disk"
+import { resolveGlobalRulesConfigPaths, resolveWorkspaceRulesConfigPaths } from "@launchline/shared/storage"
 import { ClineRulesToggles } from "@shared/cline-rules"
 import { WORKSPACE_RULES_DIR_NAMES } from "@shared/enterprise/config"
 import { getCwd, getDesktopDir } from "@utils/path"

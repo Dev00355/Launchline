@@ -11,15 +11,15 @@ import type {
 	AgendaTaskStatus,
 	AgendaTaskUpdateInput,
 	GatewayModelSelection,
-} from "@cline/shared";
+} from "@launchline/shared";
 import {
 	asOptionalString,
 	asString,
 	loadSqliteDb,
 	nowIso,
 	type SqliteDb,
-} from "@cline/shared/db";
-import { resolveTasksDbPath } from "@cline/shared/storage";
+} from "@launchline/shared/db";
+import { resolveTasksDbPath } from "@launchline/shared/storage";
 import { normalizeAgendaTaskLocation } from "../task-location";
 import { ensureAgendaTaskSchema } from "./task-schema";
 

@@ -9,6 +9,7 @@ export {
 	CLINE_WORKSPACES_DIRECTORY_NAME,
 	type CronSpecsScope,
 	discoverPluginModulePaths,
+	ENTERPRISE_RULES_DIR_NAME,
 	ensureFileExists,
 	ensureHookLogDir,
 	ensureParentDir,
@@ -66,6 +67,5 @@ export {
 	setHomeDirIfUnset,
 	type TaskSpecsScope,
 	WORKFLOWS_CONFIG_DIRECTORY_NAME,
-	ENTERPRISE_RULES_DIR_NAME,
 	WORKSPACE_RULES_DIR_NAMES,
 } from "./paths";

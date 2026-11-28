@@ -6,7 +6,7 @@ import type {
 	AgendaTaskRecord,
 	AgendaTaskRunRecord,
 	AgendaTaskUpdateInput,
-} from "@cline/shared";
+} from "@launchline/shared";
 
 /**
  * The single mutation boundary for agenda tasks. File reconciliation, Hub

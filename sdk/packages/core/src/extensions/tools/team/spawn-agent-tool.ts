@@ -17,7 +17,7 @@ import {
 	type ToolApprovalResult,
 	type ToolPolicy,
 	zodToJsonSchema,
-} from "@cline/shared";
+} from "@launchline/shared";
 import { z } from "zod";
 import {
 	createDelegatedAgent,

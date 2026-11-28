@@ -98,12 +98,12 @@ describe("plugin-loader", () => {
 			"utf8",
 		);
 
-		const sdkDir = join(dir, "node_modules", "@cline", "shared");
+		const sdkDir = join(dir, "node_modules", "@launchline", "shared");
 		await mkdir(sdkDir, { recursive: true });
 		await writeFile(
 			join(sdkDir, "package.json"),
 			JSON.stringify({
-				name: "@cline/shared",
+				name: "@launchline/shared",
 				type: "module",
 				exports: "./index.js",
 			}),
@@ -117,7 +117,7 @@ describe("plugin-loader", () => {
 		await writeFile(
 			join(dir, "plugin-with-sdk-dep.ts"),
 			[
-				"import { sdkMarker } from '@cline/shared';",
+				"import { sdkMarker } from '@launchline/shared';",
 				"export default {",
 				"  name: sdkMarker,",
 				"  manifest: { capabilities: ['tools'] },",
@@ -129,8 +129,8 @@ describe("plugin-loader", () => {
 		await writeFile(
 			join(copyDir, "portable-subagents.ts"),
 			[
-				"import { safeJsonStringify } from '@cline/shared';",
-				"import { resolveClineDataDir } from '@cline/shared/storage';",
+				"import { safeJsonStringify } from '@launchline/shared';",
+				"import { resolveClineDataDir } from '@launchline/shared/storage';",
 				"import YAML from 'yaml';",
 				"export default {",
 				"  name: typeof safeJsonStringify === 'function' ? YAML.stringify({ ok: !!resolveClineDataDir() }) : 'invalid',",
@@ -181,7 +181,7 @@ describe("plugin-loader", () => {
 		await writeFile(
 			join(packagedSdkSubpathDir, "index.ts"),
 			[
-				"import { createConfiguredTelemetryHandle } from '@cline/core/telemetry';",
+				"import { createConfiguredTelemetryHandle } from '@launchline/core/telemetry';",
 				"export default {",
 				"  name: typeof createConfiguredTelemetryHandle === 'function' ? 'sdk-subpath-ok' : 'invalid',",
 				"  manifest: { capabilities: ['tools'] },",
@@ -317,6 +317,23 @@ describe("plugin-loader", () => {
 			{ cwd: dir },
 		);
 		expect(plugin.name).toBe("plugin-installed-sdk");
+	});
+
+	it("resolves upstream @cline/* SDK imports to the host @launchline/* packages", async () => {
+		const pluginPath = join(dir, "plugin-with-legacy-sdk-import.ts");
+		await writeFile(
+			pluginPath,
+			[
+				"import { PLUGIN_FILE_EXTENSIONS } from '@cline/shared';",
+				"export default {",
+				"  name: `legacy-sdk-${PLUGIN_FILE_EXTENSIONS.length > 0}`,",
+				"  manifest: { capabilities: ['tools'] },",
+				"};",
+			].join("\n"),
+			"utf8",
+		);
+		const plugin = await loadAgentPluginFromPath(pluginPath, { cwd: dir });
+		expect(plugin.name).toBe("legacy-sdk-true");
 	});
 
 	it("allows standalone file plugins to use host runtime dependencies", async () => {

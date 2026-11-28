@@ -1,9 +1,9 @@
 import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 import * as vscode from "vscode"
-import { Logger } from "@/shared/services/Logger"
 import { getAllowedHosts, onEgressBlocked } from "@/enterprise/egress-guard"
 import { getEntraAccessToken, invalidateEntraTokenCache, signInWithMicrosoftInteractive } from "@/enterprise/entra-auth"
 import { getEnterpriseNetworkConfig } from "@/enterprise/settings"
+import { Logger } from "@/shared/services/Logger"
 
 /**
  * Commands specific to the enterprise build:

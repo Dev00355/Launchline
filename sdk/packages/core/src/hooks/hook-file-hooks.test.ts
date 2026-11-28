@@ -6,7 +6,7 @@ import {
 	resolveDocumentsClineDirectoryPath,
 	setClineDir,
 	setHomeDir,
-} from "@cline/shared/storage";
+} from "@launchline/shared/storage";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
 	createHookAuditHooks,

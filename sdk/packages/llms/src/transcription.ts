@@ -5,9 +5,9 @@
 import type {
 	GatewayProviderMetadata,
 	StreamingAudioTranscriptionSession,
-} from "@cline/shared";
+} from "@launchline/shared";
 
-export type { StreamingAudioTranscriptionSession } from "@cline/shared";
+export type { StreamingAudioTranscriptionSession } from "@launchline/shared";
 
 import type { TranscriptionResult, transcribe } from "ai";
 import type { ProviderConfig } from "./providers/config";

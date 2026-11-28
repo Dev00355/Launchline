@@ -23,7 +23,7 @@ const runtimeBuildId = resolveSdkRuntimeBuildId(
 // Keep declared runtime packages external so they are not duplicated inside each
 // bundled entrypoint and installed again from package.json.
 const external = [
-	"@cline/core/hub/daemon-entry",
+	"@launchline/core/hub/daemon-entry",
 	...Object.keys({
 		...(packageJson.dependencies ?? {}),
 		...(packageJson.peerDependencies ?? {}),

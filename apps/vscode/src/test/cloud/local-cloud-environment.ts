@@ -11,8 +11,8 @@ import {
 	LocalRuntimeHost,
 	SqliteSessionStore,
 	startHubWebSocketServer,
-} from "@cline/core"
-import type { MessageWithMetadata as SdkMessage } from "@cline/llms"
+} from "@launchline/core"
+import type { MessageWithMetadata as SdkMessage } from "@launchline/llms"
 import WebSocket, { type RawData, WebSocketServer } from "ws"
 import type { UserResponse } from "@/shared/ClineAccount"
 

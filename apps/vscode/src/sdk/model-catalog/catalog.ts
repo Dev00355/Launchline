@@ -4,9 +4,9 @@ import {
 	type ModelCatalogConfig,
 	resolveClineDefaultModelId,
 	resolveProviderConfig,
-} from "@cline/core"
-import { type ProviderConfig, resolveProviderUsageCostDisplay } from "@cline/llms"
-import { type ProviderListItem } from "@cline/shared"
+} from "@launchline/core"
+import { type ProviderConfig, resolveProviderUsageCostDisplay } from "@launchline/llms"
+import { type ProviderListItem } from "@launchline/shared"
 import { getProviderSettingsManager } from "../provider-migration"
 import type {
 	CatalogError,

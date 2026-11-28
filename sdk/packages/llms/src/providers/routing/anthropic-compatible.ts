@@ -6,7 +6,7 @@ import {
 	type GatewayProviderMetadata,
 	type GatewayStreamRequest,
 	resolveReasoningBudgetFromRatio,
-} from "@cline/shared";
+} from "@launchline/shared";
 import {
 	getModelReasoningControls,
 	isAnthropicCompatibleModel,
