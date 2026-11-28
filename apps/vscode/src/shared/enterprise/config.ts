@@ -29,6 +29,9 @@ export const ENTERPRISE_BRAND = {
 	supportContact: "your internal developer-platform team",
 } as const
 
+/** VS Code walkthrough id contributed in package.json. */
+export const ENTERPRISE_WALKTHROUGH_ID = "LaunchlineWalkthrough"
+
 // ---------------------------------------------------------------------------
 // Azure API Management (fronting Azure AI Foundry)
 // ---------------------------------------------------------------------------

@@ -16,12 +16,17 @@ export interface ClineRecommendedModelsData {
 	clineCloud?: ClineRecommendedModelData[]
 }
 
+const ENTERPRISE_DISABLE_CLINE_MODEL_FEED = true
 const RECOMMENDED_MODELS_CACHE_TTL_MS = 60 * 60 * 1000
 
 let pendingRefresh: Promise<ClineRecommendedModelsData> | null = null
 let inMemoryCache: { data: ClineRecommendedModelsData; timestamp: number } | null = null
 
 export async function refreshClineRecommendedModels(): Promise<ClineRecommendedModelsData> {
+	// Enterprise build: Cline's recommended/free model feed is never fetched.
+	if (ENTERPRISE_DISABLE_CLINE_MODEL_FEED) {
+		return { recommended: [], free: [], clinePass: [], clineCloud: [] }
+	}
 	if (inMemoryCache && Date.now() - inMemoryCache.timestamp <= RECOMMENDED_MODELS_CACHE_TTL_MS) {
 		return inMemoryCache.data
 	}

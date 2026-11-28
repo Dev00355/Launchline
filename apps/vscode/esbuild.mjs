@@ -106,7 +106,13 @@ if (process.env.CLINE_ENVIRONMENT) {
 	buildEnvVars["process.env.CLINE_ENVIRONMENT"] = JSON.stringify(process.env.CLINE_ENVIRONMENT)
 }
 
-// OpenTelemetry configuration (injected at build time from GitHub secrets)
+// Enterprise: optional APIM subscription key baked into internal builds by the
+// release pipeline (never commit it). Admins can also push it as a machine setting.
+buildEnvVars["process.env.LAUNCHLINE_APIM_SUBSCRIPTION_KEY"] = JSON.stringify(
+	process.env.LAUNCHLINE_APIM_SUBSCRIPTION_KEY ?? "",
+)
+
+// OpenTelemetry configuration (internal collector, injected at build time)
 // These provide production defaults that can be overridden at runtime via environment variables
 if (process.env.OTEL_TELEMETRY_ENABLED) {
 	buildEnvVars["process.env.OTEL_TELEMETRY_ENABLED"] = JSON.stringify(process.env.OTEL_TELEMETRY_ENABLED)
@@ -186,6 +192,9 @@ const extensionConfig = {
 	entryPoints: ["src/extension.ts"],
 	outfile: `${destDir}/extension.js`,
 	external: ["vscode"],
+	// Enterprise egress guard: replace every free `fetch` in the bundle with the
+	// allow-listed implementation (APIM gateway, Entra ID, loopback, admin hosts).
+	inject: [path.resolve(__dirname, "src/enterprise/egress-inject.ts")],
 	metafile: true,
 }
 
@@ -194,6 +203,7 @@ const standaloneConfig = {
 	...baseConfig,
 	entryPoints: ["src/standalone/cline-core.ts"],
 	outfile: `${destDir}/cline-core.js`,
+	inject: [path.resolve(__dirname, "src/enterprise/egress-inject.ts")],
 	// These modules need to load files from the module directory at runtime,
 	// so they cannot be bundled.
 	external: ["vscode", "@grpc/reflection", "grpc-health-check", "better-sqlite3"],

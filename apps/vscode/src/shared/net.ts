@@ -99,6 +99,7 @@
 
 import { BlockList, isIP } from "node:net"
 import { Agent, type Dispatcher, EnvHttpProxyAgent, setGlobalDispatcher, fetch as undiciFetch } from "undici"
+import { guardFetch } from "@/enterprise/egress-guard"
 
 type FetchFunction = (...args: Parameters<typeof globalThis.fetch>) => ReturnType<typeof globalThis.fetch>
 
@@ -128,8 +129,10 @@ export const fetch: typeof globalThis.fetch = (() => {
 		baseFetch = undiciFetch as any as typeof globalThis.fetch
 	}
 
-	return ((input: string | URL | Request, init?: RequestInit): Promise<Response> =>
-		(mockFetch || baseFetch)(input, init)) as typeof globalThis.fetch
+	// Enterprise build: every request through this module passes the egress
+	// allowlist (APIM gateway, Entra ID, loopback, admin-approved hosts).
+	return guardFetch(((input: string | URL | Request, init?: RequestInit): Promise<Response> =>
+		(mockFetch || baseFetch)(input, init)) as typeof globalThis.fetch)
 })()
 
 const NO_IDLE_TIMEOUTS = { headersTimeout: 0, bodyTimeout: 0 }
@@ -180,7 +183,7 @@ function isLoopbackHost(input: string | URL | Request): boolean {
  * always goes direct, as it does in VS Code. On the standalone build the
  * proxy agent is the same one installed globally above.
  */
-export const fetchWithoutIdleTimeouts: typeof globalThis.fetch = ((
+export const fetchWithoutIdleTimeouts: typeof globalThis.fetch = guardFetch(((
 	input: string | URL | Request,
 	init?: RequestInit,
 ): Promise<Response> => {
@@ -197,7 +200,7 @@ export const fetchWithoutIdleTimeouts: typeof globalThis.fetch = ((
 		input as Parameters<typeof undiciFetch>[0],
 		{ ...init, dispatcher } as Parameters<typeof undiciFetch>[1],
 	) as unknown as Promise<Response>
-}) as typeof globalThis.fetch
+}) as typeof globalThis.fetch)
 
 /**
  * Mocks `fetch` for testing and calls `callback`. Then restores `fetch`. If the

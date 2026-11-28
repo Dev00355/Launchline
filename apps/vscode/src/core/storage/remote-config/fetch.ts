@@ -291,10 +291,9 @@ async function ensureUserInOrgWithRemoteConfig(controller: Controller): Promise<
  *
  * @param controller The controller instance
  */
-export async function fetchRemoteConfig(controller: Controller) {
-	try {
-		await ensureUserInOrgWithRemoteConfig(controller)
-	} catch (error) {
-		Logger.error("Failed to fetch remote config", error)
-	}
+export async function fetchRemoteConfig(_controller: Controller) {
+	// Enterprise build: Cline organization remote config (api.cline.bot) is
+	// never fetched. Company-wide settings are delivered through the VS Code
+	// machine-scoped settings instead (see docs/enterprise/README.md).
+	void ensureUserInOrgWithRemoteConfig
 }

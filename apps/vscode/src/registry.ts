@@ -1,7 +1,13 @@
+import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 import { name, publisher, version } from "../package.json"
 import { HostProvider } from "./hosts/host-provider"
 
-const prefix = name === "claude-dev" ? "cline" : name
+/**
+ * Enterprise build: commands, views and context keys use the company prefix
+ * (`launchline.*`) so the extension never collides with the upstream Cline
+ * extension (`saoudrizwan.claude-dev`, `cline.*`).
+ */
+const prefix = ENTERPRISE_BRAND.commandPrefix
 
 /**
  * List of commands with the name of the extension they are registered under.
@@ -15,7 +21,6 @@ const ClineCommands = {
 	MarketplaceButton: prefix + ".marketplaceButtonClicked",
 	SettingsButton: prefix + ".settingsButtonClicked",
 	HistoryButton: prefix + ".historyButtonClicked",
-	AccountButton: prefix + ".accountButtonClicked",
 	WorktreesButton: prefix + ".worktreesButtonClicked",
 	TerminalOutput: prefix + ".addTerminalOutputToChat",
 	AddToChat: prefix + ".addToChat",
@@ -30,6 +35,8 @@ const ClineCommands = {
 	JupyterGenerateCell: prefix + ".jupyterGenerateCell",
 	JupyterExplainCell: prefix + ".jupyterExplainCell",
 	JupyterImproveCell: prefix + ".jupyterImproveCell",
+	SignInWithMicrosoft: prefix + ".signInWithMicrosoft",
+	ShowNetworkDiagnostics: prefix + ".showNetworkDiagnostics",
 }
 
 /**
@@ -37,7 +44,7 @@ const ClineCommands = {
  * These should match the name + view IDs defined in package.json.
  */
 const ClineViewIds = {
-	Sidebar: name + ".SidebarProvider",
+	Sidebar: prefix + ".SidebarProvider",
 }
 
 /**

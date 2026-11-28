@@ -1,3 +1,4 @@
+import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 import { Controller } from "@core/controller"
 import { ClineMessage } from "@shared/ExtensionMessage"
 import { HistoryItem } from "@shared/HistoryItem"
@@ -14,7 +15,7 @@ import { Logger } from "@/shared/services/Logger"
  */
 export function registerTaskCommands(controller: Controller): vscode.Disposable[] {
 	return [
-		vscode.commands.registerCommand("cline.dev.expireMcpOAuthTokens", async () => {
+		vscode.commands.registerCommand(`${ENTERPRISE_BRAND.commandPrefix}.dev.expireMcpOAuthTokens`, async () => {
 			try {
 				// OAuth tokens live in the shared MCP settings file (per-server
 				// `oauth.tokens`). Invalidate each access_token so the next request
@@ -53,7 +54,7 @@ export function registerTaskCommands(controller: Controller): vscode.Disposable[
 				Logger.error("[Dev] Error expiring MCP OAuth tokens:", error)
 			}
 		}),
-		vscode.commands.registerCommand("cline.dev.createTestTasks", async () => {
+		vscode.commands.registerCommand(`${ENTERPRISE_BRAND.commandPrefix}.dev.createTestTasks`, async () => {
 			const count = (
 				await HostProvider.window.showInputBox({
 					title: "Test Tasks",

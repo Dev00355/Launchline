@@ -48,7 +48,6 @@ type SpawnResult = {
 	stderr: string
 }
 
-const MARKETPLACE_CATALOG_URL = "https://cline.github.io/marketplace/catalog.json"
 const OFFICIAL_PLUGINS_REPO = "https://github.com/cline/plugins.git"
 const INSTALL_COMMAND_TIMEOUT_MS = 120_000
 const MAX_OUTPUT_CHARS = 12_000
@@ -119,18 +118,13 @@ function sanitizeEntry(raw: unknown): MarketplaceEntry | undefined {
 	})
 }
 
+/**
+ * Enterprise build: the public Cline marketplace catalog (cline.github.io) is
+ * never fetched. The catalog is empty until an internal, pre-approved MCP
+ * registry is wired in (roadmap Phase 3).
+ */
 export async function fetchMarketplaceCatalog(): Promise<MarketplaceCatalog> {
-	const response = await fetch(MARKETPLACE_CATALOG_URL, {
-		headers: { Accept: "application/json" },
-	})
-	if (!response.ok) {
-		throw new Error(`Failed to fetch marketplace catalog: ${response.status} ${response.statusText}`.trim())
-	}
-	const json = (await response.json()) as Record<string, unknown>
-	const entries = Array.isArray(json.entries)
-		? json.entries.map(sanitizeEntry).filter((entry): entry is MarketplaceEntry => entry !== undefined)
-		: []
-	return MarketplaceCatalog.create({ entries })
+	return MarketplaceCatalog.create({ entries: [] })
 }
 
 function normalizeMatchValue(value: string | undefined): string {

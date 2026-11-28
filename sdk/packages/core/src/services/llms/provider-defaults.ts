@@ -854,6 +854,12 @@ export async function getLiveModelsCatalog(
 		"url" | "cacheTtlMs" | "includeClineCloudModels"
 	> = {},
 ): Promise<Record<string, Record<string, ModelInfo>>> {
+	// Enterprise build: the public models.dev catalog is never fetched; the
+	// host supplies its own approved model catalog. Only an explicitly
+	// configured (internal) catalog URL is honoured.
+	if (!options.url) {
+		return {};
+	}
 	const url = options.url ?? DEFAULT_MODELS_CATALOG_URL;
 	const cacheTtlMs = options.cacheTtlMs ?? DEFAULT_MODELS_CATALOG_CACHE_TTL_MS;
 	const includeClineCloudModels = options.includeClineCloudModels === true;

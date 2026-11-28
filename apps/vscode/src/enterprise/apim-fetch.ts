@@ -8,12 +8,12 @@ type FetchInit = Parameters<typeof fetch>[1]
 type FetchWithPreconnect = typeof fetch & { preconnect?: (...args: unknown[]) => unknown }
 
 /** Raised when code tries to send model traffic anywhere except the APIM gateway. */
-export class EgressBlockedError extends Error {
+export class ApimDestinationError extends Error {
 	constructor(url: string) {
 		super(
 			`${ENTERPRISE_BRAND.productName} blocked a request to ${url}: model traffic may only go to the company Azure API Management gateway.`,
 		)
-		this.name = "EgressBlockedError"
+		this.name = "ApimDestinationError"
 	}
 }
 
@@ -131,7 +131,7 @@ export function createApimFetch(options: ApimFetchOptions = {}): typeof fetch {
 		let url = toUrl(input)
 		if (!isApimUrl(url, config.apimBaseUrl)) {
 			Logger.error(`[ApimFetch] Blocked non-APIM request to ${url.origin}${url.pathname}`)
-			throw new EgressBlockedError(`${url.origin}${url.pathname}`)
+			throw new ApimDestinationError(`${url.origin}${url.pathname}`)
 		}
 
 		const request = input instanceof Request ? input : undefined

@@ -39,6 +39,8 @@ const PROVIDER_ALIASES: Record<string, string[]> = {
 /**
  * Service for fetching and evaluating banner messages
  */
+const ENTERPRISE_DISABLE_REMOTE_BANNERS = true
+
 export class BannerService {
 	private static instance: BannerService | null = null
 
@@ -250,6 +252,10 @@ export class BannerService {
 	}
 
 	public async sendBannerEvent(bannerId: string, eventType: "dismiss"): Promise<void> {
+		// Enterprise build: banner analytics are never sent to api.cline.bot.
+		if (ENTERPRISE_DISABLE_REMOTE_BANNERS) {
+			return
+		}
 		try {
 			const url = new URL("/banners/v2/messages", ClineEnv.config().apiBaseUrl).toString()
 			const ideType = this.getIdeType()
@@ -291,8 +297,8 @@ export class BannerService {
 	}
 
 	private async doFetch(): Promise<Banner[]> {
-		// Do not fetch banners when feature flag is off
-		if (!featureFlagsService.getBooleanFlagEnabled(FeatureFlag.REMOTE_BANNERS)) {
+		// Enterprise build: remote banners from api.cline.bot are never fetched.
+		if (ENTERPRISE_DISABLE_REMOTE_BANNERS) {
 			return []
 		}
 
