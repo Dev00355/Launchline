@@ -1,7 +1,5 @@
-# No Black Box: Full Visibility & Control
+# You're Always in Control
 
-**Cline operates with complete transparency, showing you every file read and every proposed diff.**
+**Review plans and diffs. Approve changes before they happen.**
 
-Understand exactly what Cline is doing and why—no obfuscation. Review all actions and approve changes before they're made. Cline uses checkpoints, allowing you to easily revert if needed, maintaining full control over your codebase. With BYO-key, you also have clear cost transparency.
-
-![Cline Transparency Demo](https://storage.googleapis.com/cline_public_images/docs/assets/clines-transparency-hifi-5_compress.webp)
+Launchline asks for permission before editing files or running commands (unless you enable auto-approve for specific actions). Checkpoints let you compare or restore the workspace at any step of a task.

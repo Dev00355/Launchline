@@ -1,3 +1,4 @@
+import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 import type { AskQuestionExecutor } from "@cline/core"
 import type { ConsecutiveMistakeLimitContext, ConsecutiveMistakeLimitDecision, ImageContent, TextContent } from "@cline/shared"
 import type { ClineAskQuestion, ClineMessage, TurnPhase } from "@shared/ExtensionMessage"
@@ -102,7 +103,7 @@ export class SdkInteractionCoordinator {
 			ts: this.nextMessageTs(),
 			type: "say",
 			say: "error",
-			text: `Cline ran into ${context.consecutiveMistakes} errors in a row and stopped the task.\n\nLatest: ${latest}\n\nSend a message to give Cline guidance and continue the task.`,
+			text: `${ENTERPRISE_BRAND.productName} ran into ${context.consecutiveMistakes} errors in a row and stopped the task.\n\nLatest: ${latest}\n\nSend a message to give ${ENTERPRISE_BRAND.productName} guidance and continue the task.`,
 			partial: false,
 		}
 

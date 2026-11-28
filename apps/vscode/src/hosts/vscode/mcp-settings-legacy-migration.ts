@@ -1,3 +1,4 @@
+import { ENTERPRISE_DOCUMENTS_DIR_NAME, ENTERPRISE_HOME_DIR_NAME } from "@shared/enterprise/config"
 import { existsSync, readFileSync } from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -246,7 +247,7 @@ export async function getLegacyMcpSettingsSources(vscodeContext: vscode.Extensio
 	const documentsDir = await getDocumentsPath()
 	sources.push({
 		id: "documentsClineMcp",
-		path: path.join(documentsDir, "Cline", "MCP", MCP_SETTINGS_FILE_NAME),
+		path: path.join(documentsDir, ENTERPRISE_DOCUMENTS_DIR_NAME, "MCP", MCP_SETTINGS_FILE_NAME),
 	})
 	return sources
 }
@@ -260,7 +261,7 @@ export function getSharedMcpSettingsPath(storage: StorageContext): string {
 	if (explicitDataDir) {
 		return path.join(explicitDataDir, "settings", MCP_SETTINGS_FILE_NAME)
 	}
-	const clineDir = process.env.CLINE_DIR?.trim() || path.join(os.homedir(), ".cline")
+	const clineDir = process.env.CLINE_DIR?.trim() || path.join(os.homedir(), ENTERPRISE_HOME_DIR_NAME)
 	return path.join(clineDir, "data", "settings", MCP_SETTINGS_FILE_NAME)
 }
 

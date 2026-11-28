@@ -1,3 +1,4 @@
+import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 import { EmptyRequest } from "@shared/proto/cline/common"
 import { VSCodeLink } from "@vscode/webview-ui-toolkit/react"
 import { PLATFORM_CONFIG } from "@/config/platform.config"
@@ -22,7 +23,7 @@ const AboutSection = ({ version, extensionVariant, renderSectionHeader }: AboutS
 			<Section>
 				<div className="flex px-4 flex-col gap-2">
 					<h2 className="text-lg font-semibold">
-						Cline v{version}
+						{ENTERPRISE_BRAND.productName} v{version}
 						{extensionVariant && (
 							<span className="ml-2 text-sm font-normal text-description">
 								({VARIANT_LABELS[extensionVariant]})
@@ -30,40 +31,25 @@ const AboutSection = ({ version, extensionVariant, renderSectionHeader }: AboutS
 						)}
 					</h2>
 					<p>
-						An AI assistant that can use your CLI and Editor. Cline can handle complex software development tasks
-						step-by-step with tools that let him create & edit files, explore large projects, use the browser, and
-						execute terminal commands (after you grant permission).
+						Internal AI coding assistant. {ENTERPRISE_BRAND.productName} handles software development tasks step-by-step:
+						it creates and edits files, explores large projects and runs terminal commands after you grant permission.
+						All model traffic goes only to the company Azure AI gateway (Azure API Management + Azure AI Foundry),
+						authenticated with your Microsoft Entra ID account.
 					</p>
 
-					<h3 className="text-md font-semibold">Community & Support</h3>
-					<p>
-						<VSCodeLink href="https://x.com/cline">X</VSCodeLink>
-						{" • "}
-						<VSCodeLink href="https://discord.gg/cline">Discord</VSCodeLink>
-						{" • "}
-						<VSCodeLink href="https://www.reddit.com/r/cline/"> r/cline</VSCodeLink>
-					</p>
+					<h3 className="text-md font-semibold">Support</h3>
+					<p>Contact {ENTERPRISE_BRAND.supportContact}.</p>
 
-					<h3 className="text-md font-semibold">Development</h3>
+					<h3 className="text-md font-semibold">Legal</h3>
 					<p>
-						<VSCodeLink href="https://github.com/cline/cline">GitHub</VSCodeLink>
-						{" • "}
-						<VSCodeLink href="https://github.com/cline/cline/issues"> Issues</VSCodeLink>
-						{" • "}
-						<VSCodeLink href="https://github.com/cline/cline/discussions/categories/feature-requests?discussions_q=is%3Aopen+category%3A%22Feature+Requests%22+sort%3Atop">
-							{" "}
-							Feature Requests
-						</VSCodeLink>
+						Based on the open-source Cline project (Apache License 2.0). See the LICENSE and NOTICE files shipped
+						with the extension.
 					</p>
 
 					<h3 className="text-md font-semibold">Resources</h3>
 					<p>
-						<VSCodeLink href="https://docs.cline.bot/">Documentation</VSCodeLink>
-						{" • "}
-						<VSCodeLink href="https://cline.bot/">https://cline.bot</VSCodeLink>
 						{PLATFORM_CONFIG.supportsThirdPartyNotices && (
 							<>
-								{" • "}
 								<VSCodeLink
 									href="#"
 									onClick={(e) => {

@@ -1,3 +1,4 @@
+import { ENTERPRISE_HOME_DIR_NAME } from "@shared/enterprise/config"
 import os from "os"
 import * as path from "path"
 
@@ -14,7 +15,7 @@ export type SkillsScanDirectory = {
 }
 
 function getClineHomePath(): string {
-	return path.join(os.homedir(), ".cline")
+	return path.join(os.homedir(), ENTERPRISE_HOME_DIR_NAME)
 }
 
 function getClineSkillsDirectoryPath(): string {

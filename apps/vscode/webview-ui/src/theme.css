@@ -1,6 +1,7 @@
 /* Editor theme mapping */
 @theme {
-	--color-cline: #9663f1;
+	/* Brand accent. TODO(enterprise): set to the company brand colour. */
+	--color-cline: #1f4ed8;
 	--color-background: var(--vscode-sideBar-background);
 	--color-border: var(--vscode-focusBorder);
 	--color-border-panel: var(--vscode-panel-border);

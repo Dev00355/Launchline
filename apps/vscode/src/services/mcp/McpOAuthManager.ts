@@ -1,3 +1,4 @@
+import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 // MCP OAuth state is stored in the shared MCP settings file
 // (~/.cline/data/settings/cline_mcp_settings.json) under each server's `oauth`
 // key, in the format @cline/core (CLI, JetBrains) reads and writes:
@@ -111,7 +112,7 @@ class ClineOAuthClientProvider implements OAuthClientProvider {
 			token_endpoint_auth_method: "none",
 			grant_types: ["authorization_code", "refresh_token"],
 			response_types: ["code"],
-			client_name: "Cline",
+			client_name: ENTERPRISE_BRAND.productName,
 		}
 	}
 
@@ -251,7 +252,7 @@ export class McpOAuthManager {
 			const result = await authorizeMcpServerOAuth({
 				serverName,
 				filePath: settingsPath,
-				clientName: "Cline",
+				clientName: ENTERPRISE_BRAND.productName,
 				fetch,
 				openUrl: (url) => openExternal(url),
 				callbackPorts: MCP_OAUTH_CALLBACK_PORTS,

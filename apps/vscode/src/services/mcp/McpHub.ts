@@ -1,3 +1,4 @@
+import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 import { setTimeout as setTimeoutPromise } from "node:timers/promises"
 import type { AgentMode } from "@cline/shared"
 import { sendMcpServersUpdate } from "@core/controller/mcp/subscribeToMcpServers"
@@ -466,7 +467,7 @@ export class McpHub {
 			// Each MCP server requires its own transport connection and has unique capabilities, configurations, and error handling. Having separate clients also allows proper scoping of resources/tools and independent server management like reconnection.
 			const client = new Client(
 				{
-					name: "Cline",
+					name: ENTERPRISE_BRAND.productName,
 					version: this.clientVersion,
 				},
 				{

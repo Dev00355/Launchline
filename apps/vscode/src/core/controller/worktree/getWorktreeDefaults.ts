@@ -1,3 +1,4 @@
+import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 import { EmptyRequest } from "@shared/proto/cline/common"
 import { WorktreeDefaults } from "@shared/proto/cline/worktree"
 import { getWorkspacePath } from "@utils/path"
@@ -40,7 +41,7 @@ export async function getWorktreeDefaults(_controller: Controller, _request: Emp
 		projectName = path.basename(cwd)
 	}
 
-	const suggestedPath = path.join(documentsPath, "Cline", "Worktrees", `${projectName}-${suffix}`)
+	const suggestedPath = path.join(documentsPath, `${ENTERPRISE_BRAND.productName}`, "Worktrees", `${projectName}-${suffix}`)
 
 	return WorktreeDefaults.create({
 		suggestedBranch,

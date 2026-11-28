@@ -33,7 +33,7 @@ import type { ApiConfiguration } from "@shared/api"
 import { ClineClient } from "@shared/cline"
 import type { HistoryItem } from "@shared/HistoryItem"
 import { DEFAULT_LANGUAGE_SETTINGS, getLanguageKey, type LanguageDisplay } from "@shared/Languages"
-import { APPROVED_MODELS, ENTERPRISE_API_PROVIDER, findApprovedModel } from "@shared/enterprise/config"
+import { APPROVED_MODELS, ENTERPRISE_API_PROVIDER, ENTERPRISE_BRAND, findApprovedModel } from "@shared/enterprise/config"
 import { approvedModelCapabilities, resolveApprovedModel } from "@shared/enterprise/models"
 import { toLegacyApiProvider } from "@shared/model-catalog/provider-helpers"
 import { Logger } from "@shared/services/Logger"
@@ -1126,7 +1126,7 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 		Logger.log(`[SessionFactory] Built system prompt: ${systemPrompt.length} chars`)
 	} catch (error) {
 		Logger.warn("[SessionFactory] Failed to build system prompt, using minimal fallback:", error)
-		systemPrompt = "You are Cline, a highly skilled software engineer. Help the user with their request."
+		systemPrompt = `You are ${ENTERPRISE_BRAND.productName}, a highly skilled software engineer. Help the user with their request.`
 	}
 
 	// Inject preferred language instructions when a non-default language is selected.

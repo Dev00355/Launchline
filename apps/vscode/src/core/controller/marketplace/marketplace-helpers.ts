@@ -1,3 +1,4 @@
+import { ENTERPRISE_HOME_DIR_NAME } from "@shared/enterprise/config"
 import { spawn } from "node:child_process"
 import { createHash } from "node:crypto"
 import { existsSync } from "node:fs"
@@ -180,7 +181,7 @@ function hashSource(source: string): string {
 }
 
 function resolveClineHome(): string {
-	return process.env.CLINE_DIR?.trim() || join(homedir(), ".cline")
+	return process.env.CLINE_DIR?.trim() || join(homedir(), ENTERPRISE_HOME_DIR_NAME)
 }
 
 function sanitizeSegment(value: string): string {

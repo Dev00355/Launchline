@@ -1,3 +1,4 @@
+import { ENTERPRISE_HOME_DIR_NAME } from "@shared/enterprise/config"
 import fsSync from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -95,7 +96,7 @@ export function resolveDataDirFromEnv(): string {
 	if (envDataDir) {
 		return envDataDir
 	}
-	const clineDir = process.env.CLINE_DIR?.trim() || path.join(os.homedir(), ".cline")
+	const clineDir = process.env.CLINE_DIR?.trim() || path.join(os.homedir(), ENTERPRISE_HOME_DIR_NAME)
 	return path.join(clineDir, SETTINGS_SUBFOLDER)
 }
 

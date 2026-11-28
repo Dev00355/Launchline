@@ -1,7 +1,10 @@
-# Always Use the Best Models
+# Use Company-Approved AI Models
 
-**Connect your keys for Anthropic (Claude), Google (Gemini), OpenAI (GPT), and other leading LLMs.**
+**No API keys to manage.**
 
-Cline puts you at the forefront of AI. Bring your own API keys for leading models like Anthropic (Claude), Google (Gemini), and OpenAI (GPT). Always leverage the most powerful State-of-the-Art (SOTA) capabilities, ensuring you control both cost and cutting-edge performance.
+Launchline talks only to the company AI gateway (Azure API Management in front of Azure AI Foundry). You sign in with your Microsoft work account:
 
-![Cline Models Demo](https://storage.googleapis.com/cline_public_images/docs/assets/clines-models-hifi-3_compress.webp)
+1. Run `az login` in a terminal (Azure CLI), **or**
+2. Run **Launchline: Sign in with Microsoft** from the Command Palette.
+
+Pick one of the approved models in **Settings → API Configuration**. If something does not work, run **Launchline: Show Network Diagnostics**.

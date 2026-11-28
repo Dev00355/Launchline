@@ -35,7 +35,7 @@ export function CloudOnboardingCard({
 	if (variant === "error") {
 		return (
 			<div className="flex flex-col gap-2 py-1 text-xs">
-				<div className="font-medium text-foreground">Could not reach Cline Cloud</div>
+				<div className="font-medium text-foreground">Could not reach Launchline Cloud</div>
 				<div className="text-description">{errorMessage || "Check your connection and try again."}</div>
 				<div>
 					<Button disabled={checking} onClick={onRefresh} size="sm" variant="secondary">
@@ -55,13 +55,13 @@ export function CloudOnboardingCard({
 			<div className="flex flex-col gap-1">
 				<div className="text-sm font-medium text-foreground">
 					{isSignedOut
-						? "Run Cline in the cloud"
+						? "Run Launchline in the cloud"
 						: isNoRepositories
-							? "Give Cline access to a repository"
+							? "Give Launchline access to a repository"
 							: "Connect GitHub to get started"}
 				</div>
 				<p className="m-0 text-xs leading-relaxed text-description">
-					Cloud sessions run in an isolated sandbox on Cline's infrastructure. Cline clones your repository, works on a
+					Cloud sessions run in an isolated sandbox on Launchline's infrastructure. Launchline clones your repository, works on a
 					branch, and keeps going after you close {editor}.
 				</p>
 			</div>
@@ -76,7 +76,7 @@ export function CloudOnboardingCard({
 					active={isNoRepositories}
 					icon={<GitBranchIcon className="size-3" />}
 					index={2}
-					title="Choose the repositories Cline may access"
+					title="Choose the repositories Launchline may access"
 				/>
 				<Step icon={<PlayIcon className="size-3" />} index={3} title="Pick a repo and branch, then start a task" />
 			</ol>

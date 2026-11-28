@@ -1,3 +1,4 @@
+import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 import { HostProvider } from "@/hosts/host-provider"
 import { ExtensionRegistryInfo } from "@/registry"
 import { EmptyRequest } from "@/shared/proto/cline/common"
@@ -15,7 +16,7 @@ const ClineHeaders = {
 
 export function buildExternalBasicHeaders(): Record<string, string> {
 	return {
-		"User-Agent": `Cline/${ExtensionRegistryInfo.version}`,
+		"User-Agent": `${ENTERPRISE_BRAND.productName}/${ExtensionRegistryInfo.version}`,
 	}
 }
 

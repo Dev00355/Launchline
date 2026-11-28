@@ -1,3 +1,4 @@
+import { ENTERPRISE_DOCUMENTS_DIR_NAME } from "@shared/enterprise/config"
 import fs from "fs/promises"
 import os from "os"
 import path from "path"
@@ -51,7 +52,7 @@ export async function resolveHooksDirectory(
 	globalHooksDirOverride?: string,
 ): Promise<string> {
 	if (isGlobal) {
-		return globalHooksDirOverride || path.join(os.homedir(), "Documents", "Cline", "Hooks")
+		return globalHooksDirOverride || path.join(os.homedir(), "Documents", ENTERPRISE_DOCUMENTS_DIR_NAME, "Hooks")
 	}
 
 	// For workspace hooks, find the correct workspace

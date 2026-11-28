@@ -34,6 +34,13 @@ export {
 const DEPRECATED_CONFIG_DIR = ".clinerules";
 const CLINE_CONFIG_DIR = ".cline";
 /**
+ * Enterprise build: global (home) data lives in `~/.launchline` and
+ * `~/Documents/Launchline` so it never collides with an upstream Cline install.
+ * Workspace-level `.cline/` folders are unchanged.
+ */
+export const ENTERPRISE_HOME_DIR_NAME = ".launchline";
+export const ENTERPRISE_DOCUMENTS_DIR_NAME = "Launchline";
+/**
  * Claude Code's project directory. Skills authored for Claude Code live in
  * `.claude/skills`, which is documented as a supported project skill location,
  * so Cline must scan it too — otherwise the same skill folder works in Claude
@@ -163,11 +170,11 @@ export function resolveClineDir(): string {
 	if (envDir) {
 		return envDir;
 	}
-	return join(HOME_DIR, ".cline");
+	return join(HOME_DIR, ENTERPRISE_HOME_DIR_NAME);
 }
 
 export function resolveDocumentsClineDirectoryPath(): string {
-	return join(HOME_DIR, "Documents", "Cline");
+	return join(HOME_DIR, "Documents", ENTERPRISE_DOCUMENTS_DIR_NAME);
 }
 
 type DocumentsExtensionName =

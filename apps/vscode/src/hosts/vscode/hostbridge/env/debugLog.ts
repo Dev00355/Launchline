@@ -1,7 +1,8 @@
+import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 import { Empty, StringRequest } from "@shared/proto/cline/common"
 import * as vscode from "vscode"
 
-const CLINE_OUTPUT_CHANNEL = vscode.window.createOutputChannel("Cline")
+const CLINE_OUTPUT_CHANNEL = vscode.window.createOutputChannel(ENTERPRISE_BRAND.productName)
 
 // Appends a log message to all Cline output channels.
 export async function debugLog(request: StringRequest): Promise<Empty> {

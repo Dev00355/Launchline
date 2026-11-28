@@ -29,6 +29,15 @@ export const ENTERPRISE_BRAND = {
 	supportContact: "your internal developer-platform team",
 } as const
 
+/**
+ * Global data directory (`~/<dir>`) and Documents folder used instead of
+ * upstream's `~/.cline` and `~/Documents/Cline`, so this extension never shares
+ * tasks, settings or credentials with an upstream Cline install. Must match
+ * `ENTERPRISE_HOME_DIR_NAME` in sdk/packages/shared/src/storage/paths.ts.
+ */
+export const ENTERPRISE_HOME_DIR_NAME = ".launchline"
+export const ENTERPRISE_DOCUMENTS_DIR_NAME = "Launchline"
+
 /** VS Code walkthrough id contributed in package.json. */
 export const ENTERPRISE_WALKTHROUGH_ID = "LaunchlineWalkthrough"
 

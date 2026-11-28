@@ -1,3 +1,4 @@
+import { ENTERPRISE_HOME_DIR_NAME } from "@shared/enterprise/config"
 import * as fs from "node:fs/promises"
 import * as os from "node:os"
 import * as path from "node:path"
@@ -71,7 +72,7 @@ export async function clearSdkRemoteConfig(
 }
 
 async function ensureGlobalRemoteConfigWorkspacePath(): Promise<string> {
-	const clineDir = process.env.CLINE_DIR || path.join(os.homedir(), ".cline")
+	const clineDir = process.env.CLINE_DIR || path.join(os.homedir(), ENTERPRISE_HOME_DIR_NAME)
 	const workspacePath = path.join(clineDir, "data", "remote-config-workspace")
 	await fs.mkdir(workspacePath, { recursive: true })
 	return workspacePath

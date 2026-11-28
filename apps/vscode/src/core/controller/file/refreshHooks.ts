@@ -1,3 +1,4 @@
+import { ENTERPRISE_DOCUMENTS_DIR_NAME } from "@shared/enterprise/config"
 import { HookInfo, HooksToggles, WorkspaceHooks } from "@shared/proto/cline/file"
 import fs from "fs/promises"
 import os from "os"
@@ -11,7 +12,7 @@ export async function refreshHooks(
 	_request?: any,
 	globalHooksDirOverride?: string,
 ): Promise<HooksToggles> {
-	const globalHooksDir = globalHooksDirOverride || path.join(os.homedir(), "Documents", "Cline", "Hooks")
+	const globalHooksDir = globalHooksDirOverride || path.join(os.homedir(), "Documents", ENTERPRISE_DOCUMENTS_DIR_NAME, "Hooks")
 	const isWindows = process.platform === "win32"
 
 	// Collect global hooks

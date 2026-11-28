@@ -1,7 +1,5 @@
-# Beyond Autocomplete: True Agentic Planning
+# Start with a Goal, Not Just a Prompt
 
-**Cline analyzes your request, explores your code, and presents a clear plan.**
+**Tell Launchline what you want to achieve.**
 
-Watch Cline break down complex tasks, ask clarifying questions, and outline its approach. Understand the 'why' before any code is written, ensuring changes align with your architecture and intent.
-
-![Cline planning demonstration](https://storage.googleapis.com/cline_public_images/docs/assets/cline-plan-hifi-1_compress.webp)
+Describe the outcome ("add pagination to the orders API and update the tests"). Launchline explores the codebase, asks clarifying questions when needed, proposes a plan, and then implements it step by step.

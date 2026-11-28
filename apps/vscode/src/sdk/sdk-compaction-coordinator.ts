@@ -1,3 +1,4 @@
+import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 // Replaces classic manual-condense handling from src/core/task (see origin/main)
 //
 // Coordinates a manual "/compact" (alias "/smol") request triggered from the
@@ -40,7 +41,7 @@ import { prepareTaskResumeStartInput } from "./sdk-task-resume"
 import type { SdkSessionHost } from "./session-host"
 
 const COMPACTION_FAILURE_MESSAGE = "Couldn't compact the conversation. Please try again."
-const COMPACTION_UNSUPPORTED_MESSAGE = "Compaction is not supported by this runtime yet. Please update Cline and try again."
+const COMPACTION_UNSUPPORTED_MESSAGE = `Compaction is not supported by this runtime yet. Please update ${ENTERPRISE_BRAND.productName} and try again.`
 const COMPACTION_TURN_RUNNING_MESSAGE =
 	"Cannot compact while a response is in progress. Try again once the current turn finishes."
 

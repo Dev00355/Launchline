@@ -1,7 +1,5 @@
-# Deep Codebase Intelligence
+# Let Launchline Learn Your Codebase
 
-**Cline starts with broad context and explores deeply where needed.**
+**Point Launchline at your project.**
 
-Cline is designed with inherent codebase intelligence. It doesn't operate in a vacuum, but starts with a structural understanding of your project. Before making changes, it performs targeted agentic exploration to gain any additional specific context required, ensuring its actions are always well-informed and aligned with your architecture.
-
-![Cline Deep Codebase Intelligence Demo](https://storage.googleapis.com/cline_public_images/docs/assets/cline-reading-codebase-hifi-2_compress.webp)
+Launchline reads files, searches the code and follows imports to build the context it needs. Add project-specific guidance in a `.clinerules/` folder at the root of your repository (coding standards, architecture notes, do's and don'ts).
