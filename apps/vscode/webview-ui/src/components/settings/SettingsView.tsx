@@ -1,17 +1,8 @@
-import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 import type { ExtensionMessage } from "@shared/ExtensionMessage"
+import { ENTERPRISE_BRAND } from "@shared/enterprise/config"
 import { ResetStateRequest } from "@shared/proto/cline/state"
 import type { UserOrganization } from "@shared/proto/index.cline"
-import {
-	CheckCheck,
-	FlaskConical,
-	HardDriveDownload,
-	Info,
-	type LucideIcon,
-	SlidersHorizontal,
-	SquareTerminal,
-	Wrench,
-} from "lucide-react"
+import { CheckCheck, FlaskConical, Info, type LucideIcon, SlidersHorizontal, SquareTerminal, Wrench } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useEvent } from "react-use"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"

@@ -26,7 +26,10 @@ export class VscodeCommentReviewController extends CommentReviewController imple
 	constructor() {
 		super()
 		// Create the comment controller
-		this.commentController = vscode.comments.createCommentController("cline-ai-review", `${ENTERPRISE_BRAND.productName} AI Review`)
+		this.commentController = vscode.comments.createCommentController(
+			"cline-ai-review",
+			`${ENTERPRISE_BRAND.productName} AI Review`,
+		)
 	}
 
 	/**

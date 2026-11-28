@@ -42,7 +42,7 @@ const GeneralSettingsSection = ({ renderSectionHeader }: GeneralSettingsSectionP
 					</Tooltip>
 
 					<p className="text-sm mt-[5px] text-description">
-						No usage data is sent to Cline, PostHog or any third party. When enabled, usage metrics are exported only
+						No usage data is sent to Cline or any other third party. When enabled, usage metrics are exported only
 						to the internal OpenTelemetry collector configured by your administrator (if any).
 					</p>
 				</div>

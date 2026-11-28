@@ -438,7 +438,8 @@
 		"build:webview": "bun run protos && cd webview-ui && bun run build",
 		"test:webview": "cd webview-ui && bun run test",
 		"storybook": "cd webview-ui && bun run storybook",
-		"package:vsix": "bun run package && bunx --bun @vscode/vsce package --no-dependencies --allow-missing-repository -o ../../dist/launchline-coder.vsix"
+		"package:vsix": "vsce package --no-dependencies -o ../../dist/launchline-coder.vsix && node scripts/audit-egress.mjs",
+		"audit:egress": "node scripts/audit-egress.mjs"
 	},
 	"lint-staged": {
 		"src/shared/storage/state-keys.ts": [
@@ -569,7 +570,6 @@
 		"p-wait-for": "^5.0.2",
 		"pdf-parse": "^1.1.1",
 		"picomatch": "^4.0.3",
-		"puppeteer-chromium-resolver": "^23.0.0",
 		"puppeteer-core": "^23.4.0",
 		"reconnecting-eventsource": "^1.6.4",
 		"serialize-error": "^11.0.3",

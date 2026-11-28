@@ -1,3 +1,4 @@
+import { setAllowedHostsForTesting } from "@/enterprise/egress-guard"
 import http from "node:http"
 import net, { type AddressInfo } from "node:net"
 import { Agent, fetch as undiciFetch } from "undici"
@@ -109,8 +110,17 @@ describe("fetchWithoutIdleTimeouts", () => {
 	})
 
 	it("routes other hosts through the configured proxy, still without idle timeouts", async () => {
+		// Enterprise egress guard: the remote host must be admin-approved.
+		setAllowedHostsForTesting([new URL(REMOTE_URL).hostname])
 		const response = await fetchWithoutIdleTimeouts(REMOTE_URL)
 		expect(await response.text()).toBe("first token")
 		expect(proxiedRequests).toEqual([new URL(REMOTE_URL).host])
+		setAllowedHostsForTesting(undefined)
+	})
+
+	it("blocks hosts that are not on the enterprise allowlist", async () => {
+		const before = proxiedRequests.length
+		await expect(fetchWithoutIdleTimeouts(REMOTE_URL)).rejects.toThrow(/blocked an outbound request/)
+		expect(proxiedRequests.length).toBe(before)
 	})
 })

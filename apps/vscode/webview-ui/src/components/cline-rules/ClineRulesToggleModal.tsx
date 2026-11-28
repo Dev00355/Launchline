@@ -1,3 +1,4 @@
+import { ENTERPRISE_DOCS_BASE_URL } from "@shared/enterprise/config"
 import { EmptyRequest } from "@shared/proto/cline/common"
 import {
 	ClineRulesToggles,
@@ -471,7 +472,7 @@ const ClineRulesToggleModal: React.FC = () => {
 									to include context and preferences for your projects or globally for every conversation.{" "}
 									<VSCodeLink
 										className="text-xs"
-										href="https://docs.cline.bot/features/cline-rules"
+										href={`${ENTERPRISE_DOCS_BASE_URL}/features/cline-rules`}
 										style={{ display: "inline", fontSize: "inherit" }}>
 										Docs
 									</VSCodeLink>
@@ -483,7 +484,7 @@ const ClineRulesToggleModal: React.FC = () => {
 									<span className="text-foreground font-bold">/workflow-name</span> in the chat.{" "}
 									<VSCodeLink
 										className="text-xs inline"
-										href="https://docs.cline.bot/features/slash-commands/workflows">
+										href={`${ENTERPRISE_DOCS_BASE_URL}/features/slash-commands/workflows`}>
 										Docs
 									</VSCodeLink>
 								</p>
@@ -607,7 +608,7 @@ const ClineRulesToggleModal: React.FC = () => {
 									<span className="text-base">
 										Workflows are being deprecated. Use skills instead.{" "}
 										<VSCodeLink
-											href="https://docs.cline.bot/customization/skills"
+											href={`${ENTERPRISE_DOCS_BASE_URL}/customization/skills`}
 											style={{ display: "inline", fontSize: "inherit" }}>
 											Learn more
 										</VSCodeLink>
@@ -677,7 +678,7 @@ const ClineRulesToggleModal: React.FC = () => {
 											: "Toggle to enable/disable (chmod +x/-x)."}{" "}
 										<VSCodeLink
 											className="text-xs"
-											href="https://docs.cline.bot/features/hooks"
+											href={`${ENTERPRISE_DOCS_BASE_URL}/features/hooks`}
 											style={{ display: "inline", fontSize: "inherit" }}>
 											Docs
 										</VSCodeLink>

@@ -1,3 +1,4 @@
+import { assertEgressAllowed } from "@/enterprise/egress-guard"
 import * as cheerio from "cheerio"
 import { Browser, Page } from "puppeteer-core"
 import TurndownService from "turndown"
@@ -36,6 +37,9 @@ export class UrlContentFetcher {
 
 	// must make sure to call launchBrowser before and closeBrowser after using this
 	async urlToMarkdown(url: string): Promise<string> {
+		// Enterprise build: only allow-listed hosts (internal sites approved by
+		// an administrator, or loopback) may be fetched.
+		assertEgressAllowed(url)
 		if (!this.browser || !this.page) {
 			throw new Error("Browser not initialized")
 		}

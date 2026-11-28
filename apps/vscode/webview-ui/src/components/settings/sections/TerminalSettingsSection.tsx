@@ -1,3 +1,4 @@
+import { ENTERPRISE_DOCS_BASE_URL } from "@shared/enterprise/config"
 import { UpdateTerminalConnectionTimeoutResponse } from "@shared/proto/index.cline"
 import { VSCodeCheckbox, VSCodeDropdown, VSCodeOption, VSCodeTextField } from "@vscode/webview-ui-toolkit/react"
 import React, { useState } from "react"
@@ -176,7 +177,7 @@ const TerminalSettingsSection: React.FC<TerminalSettingsSectionProps> = ({ rende
 							<strong>Having terminal issues?</strong> Check our{" "}
 							<a
 								className="text-(--vscode-textLink-foreground) underline hover:no-underline"
-								href="https://docs.cline.bot/troubleshooting/terminal-quick-fixes"
+								href={`${ENTERPRISE_DOCS_BASE_URL}/troubleshooting/terminal-quick-fixes`}
 								rel="noopener noreferrer"
 								target="_blank">
 								Terminal Quick Fixes
@@ -184,7 +185,7 @@ const TerminalSettingsSection: React.FC<TerminalSettingsSectionProps> = ({ rende
 							or the{" "}
 							<a
 								className="text-(--vscode-textLink-foreground) underline hover:no-underline"
-								href="https://docs.cline.bot/troubleshooting/terminal-integration-guide"
+								href={`${ENTERPRISE_DOCS_BASE_URL}/troubleshooting/terminal-integration-guide`}
 								rel="noopener noreferrer"
 								target="_blank">
 								Complete Troubleshooting Guide

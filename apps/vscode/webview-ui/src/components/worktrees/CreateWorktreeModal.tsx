@@ -1,3 +1,4 @@
+import { ENTERPRISE_DOCS_BASE_URL } from "@shared/enterprise/config"
 import { EmptyRequest } from "@shared/proto/cline/common"
 import { CreateWorktreeRequest, SwitchWorktreeRequest } from "@shared/proto/cline/worktree"
 import { VSCodeButton, VSCodeTextField } from "@vscode/webview-ui-toolkit/react"
@@ -132,7 +133,7 @@ const CreateWorktreeModal = ({ open, onClose, openAfterCreate = false, onSuccess
 							No .worktreeinclude detected.{" "}
 							<a
 								className="text-[var(--vscode-textLink-foreground)] hover:text-[var(--vscode-textLink-activeForeground)]"
-								href="https://docs.cline.bot/features/worktrees#worktreeinclude"
+								href={`${ENTERPRISE_DOCS_BASE_URL}/features/worktrees#worktreeinclude`}
 								rel="noopener noreferrer"
 								style={{ fontSize: "inherit" }}
 								target="_blank">

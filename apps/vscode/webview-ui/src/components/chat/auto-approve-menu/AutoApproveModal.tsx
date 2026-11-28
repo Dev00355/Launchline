@@ -1,3 +1,4 @@
+import { ENTERPRISE_DOCS_BASE_URL } from "@shared/enterprise/config"
 import React, { useEffect, useRef, useState } from "react"
 import { useClickAway } from "react-use"
 import { useAutoApproveActions } from "@/hooks/useAutoApproveActions"
@@ -71,7 +72,7 @@ const AutoApproveModal: React.FC<AutoApproveModalProps> = ({ isVisible, setIsVis
 					Let Launchline take these actions without asking for approval.{" "}
 					<a
 						className="text-link hover:text-link-hover"
-						href="https://docs.cline.bot/features/auto-approve#auto-approve"
+						href={`${ENTERPRISE_DOCS_BASE_URL}/features/auto-approve#auto-approve`}
 						rel="noopener"
 						style={{ fontSize: "inherit" }}
 						target="_blank">

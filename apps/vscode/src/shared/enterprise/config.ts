@@ -38,6 +38,13 @@ export const ENTERPRISE_BRAND = {
 export const ENTERPRISE_HOME_DIR_NAME = ".launchline"
 export const ENTERPRISE_DOCUMENTS_DIR_NAME = "Launchline"
 
+/**
+ * Base URL for "learn more" documentation links in the UI. Defaults to the
+ * upstream (Apache-2.0) Cline docs, which describe the same features.
+ * TODO(enterprise): point at an internal documentation mirror.
+ */
+export const ENTERPRISE_DOCS_BASE_URL = "https://docs.cline.bot"
+
 /** VS Code walkthrough id contributed in package.json. */
 export const ENTERPRISE_WALKTHROUGH_ID = "LaunchlineWalkthrough"
 

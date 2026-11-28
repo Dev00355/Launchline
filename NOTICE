@@ -1,0 +1,20 @@
+Launchline (internal VS Code AI coding assistant)
+
+This product is a modified version of Cline (https://github.com/cline/cline),
+Copyright Cline Bot Inc. and contributors, licensed under the Apache License,
+Version 2.0. The upstream LICENSE file is retained unmodified in this
+repository and in the packaged extension.
+
+Forked from cline/cline at commit cbc7d14 ("chore(vscode): release v4.1.28").
+
+Modifications (summary; see git history for full details):
+  - Rebranded (name, publisher, commands, views, UI copy, icons) for internal
+    distribution; not affiliated with or endorsed by Cline Bot Inc.
+  - Inference restricted to an OpenAI-compatible endpoint on the company Azure
+    API Management gateway, authenticated with Microsoft Entra ID.
+  - Removed third-party LLM provider implementations, Cline Cloud / account
+    integration, public MCP marketplace, remote banners/feature flags and
+    PostHog telemetry; added an outbound-request allowlist.
+
+"Cline" is a trademark of its respective owner and is used here only to
+identify the origin of the code.
