@@ -1,0 +1,62 @@
+name: Build VSIX
+
+# Builds, tests and packages the Launchline extension on GitHub's servers, so no
+# local toolchain is needed. Download the .vsix from the run's "Artifacts".
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-vsix-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build SDK packages
+        run: bun run build:sdk
+
+      - name: Extension unit tests
+        working-directory: apps/vscode
+        run: |
+          bun run protos
+          bun run test:unit
+          bunx vitest run --config vitest.config.ts
+
+      - name: Webview tests
+        working-directory: apps/vscode/webview-ui
+        run: bunx vitest run
+
+      - name: Package VSIX (typecheck, lint, production build, egress audit)
+        env:
+          # Optional: set this repository secret only if APIM requires a subscription key.
+          LAUNCHLINE_APIM_SUBSCRIPTION_KEY: ${{ secrets.LAUNCHLINE_APIM_SUBSCRIPTION_KEY }}
+        run: bun run package:vsix
+
+      - name: Upload VSIX
+        uses: actions/upload-artifact@v4
+        with:
+          name: launchline-coder-vsix
+          path: dist/launchline-coder.vsix
+          if-no-files-found: error
+          retention-days: 30

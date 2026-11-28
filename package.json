@@ -16,7 +16,7 @@
         "clean": "bun run sdk/scripts/clean.ts",
         "types": "bun --parallel -F '*' typecheck",
         "test": "bun --parallel -F './sdk/packages/**' -F launchline-coder test:unit",
-        "test:unit": "bash -lc 'set -euo pipefail; bun -F @launchline/agents test & p1=$!; bun -F @launchline/llms test & p2=$!; bun -F @launchline/core test:unit & p3=$!; wait $p1; wait $p2; wait $p3'",
+        "test:unit": "bun -F @launchline/agents test && bun -F @launchline/llms test && bun -F @launchline/core test:unit",
         "biome": "bunx --bun @biomejs/biome",
         "format": "bun biome format sdk/",
         "lint": "bun biome lint sdk/",

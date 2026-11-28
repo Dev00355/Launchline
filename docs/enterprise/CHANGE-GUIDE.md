@@ -56,22 +56,84 @@ Background on how things fit together is in **[ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## 0. One-time setup
 
-1. Install **Bun 1.4.x** and **Node.js 22+**. Do not use npm/yarn/pnpm for this repo.
-2. Clone the repository and install dependencies:
-   ```bash
-   bun install
+**Who needs what**
+
+| Person | Needs |
+| --- | --- |
+| Developers who **use** Launchline | Only VS Code and the `.vsix` file. Nothing else. |
+| Whoever **changes and builds** Launchline | A build toolchain — either GitHub's servers (option A, nothing to install) or a local machine (options B/C). |
+
+**Why Bun?** The repository is a Bun monorepo: the lockfile (`bun.lock`), the workspace links between packages (`workspace:*`), the build scripts (`bun run …`, `bun -F …`) and the SDK bundler (`Bun.build`) all come from upstream Cline and require Bun. npm/yarn/pnpm cannot read this setup without a large rework. Node.js is still needed alongside Bun for a few scripts and for VS Code tooling. Bun installs like any other program, Windows included.
+
+### Option A — no local installs: build on GitHub
+
+The workflow `.github/workflows/build-vsix.yml` builds, tests and packages the extension on GitHub's servers on every push.
+
+1. Make your change directly on GitHub (the ✏️ "Edit" button on a file, or "Add file → Upload files" for images like `apps/vscode/assets/icons/icon.png`) and commit it to your branch.
+2. Open the repository's **Actions** tab → **Build VSIX** → the run for your commit.
+3. When it is green, download **launchline-coder-vsix** under **Artifacts** (a zip containing `launchline-coder.vsix`).
+4. Install it: VS Code → Extensions view → `…` menu → **Install from VSIX…**.
+
+Good for logos, texts, model lists and gateway values. For bigger changes (new features), a local setup is more comfortable.
+
+If APIM needs a subscription key baked into the build, add it as the repository secret `LAUNCHLINE_APIM_SUBSCRIPTION_KEY` (Settings → Secrets and variables → Actions).
+
+### Option B — Windows 10/11 local setup (step by step)
+
+Open **PowerShell** (normal, not admin, unless noted) and run:
+
+1. **Install the tools** (winget is built into Windows 10/11):
+   ```powershell
+   winget install --id Git.Git -e
+   winget install --id OpenJS.NodeJS.LTS -e
+   winget install --id Microsoft.VisualStudioCode -e
+   winget install --id Microsoft.AzureCLI -e
+   powershell -c "irm bun.sh/install.ps1 | iex"
    ```
-   If it fails downloading `grpc-tools` (blocked network), run `bun install --ignore-scripts`, install `protoc` (e.g. `apt-get install protobuf-compiler` / `brew install protobuf`) and link it:
+   Close and reopen PowerShell, then check: `git --version`, `node -v` (must be 22 or newer), `bun -v` (1.4.x), `code -v`, `az version`.
+   (If `winget` is missing, install "App Installer" from the Microsoft Store, or download the same tools from their websites.)
+2. **Allow long paths** (dependency folders are deep):
+   ```powershell
+   git config --global core.longpaths true
+   ```
+   and, once as administrator: `New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force`
+3. **Behind a corporate proxy?** Set it for the session (and ask IT for the proxy's root certificate file if TLS fails):
+   ```powershell
+   $env:HTTPS_PROXY = "http://proxy.example.com:8080"
+   $env:NODE_EXTRA_CA_CERTS = "C:\certs\corp-root.pem"
+   ```
+4. **Get the code** (pick a short path, e.g. `C:\src`):
+   ```powershell
+   mkdir C:\src; cd C:\src
+   git clone https://github.com/dev00355/launchline.git
+   cd launchline
+   git checkout claude/peaceful-tesla-iqu66q   # or your working branch
+   ```
+5. **Install dependencies and build the SDK**:
+   ```powershell
+   bun install
+   bun run build:sdk
+   ```
+   If `bun install` fails while downloading `grpc-tools`/`protoc` (blocked network), run `bun install --ignore-scripts`, install protoc (`winget install --id Google.Protobuf -e`, or download `protoc-*-win64.zip` from the protobuf releases page) and copy `protoc.exe` into `node_modules\.bun\grpc-tools@*\node_modules\grpc-tools\bin\`.
+6. **Build the package**:
+   ```powershell
+   bun run package:vsix
+   ```
+   Result: `dist\launchline-coder.vsix`. Install it with `code --install-extension dist\launchline-coder.vsix`.
+7. **Develop with live debugging**: open the folder in VS Code (`code .`), copy `apps\vscode\.env.example` to `apps\vscode\.env`, then **Run and Debug → Run Extension (production)** (F5).
+8. Optional: screenshots tool `cd apps\vscode; bunx playwright install chromium; bun run build:webview; bun run ui:preview`; commit hook `winget install --id Gitleaks.Gitleaks -e`.
+
+All build scripts used above are cross-platform (no bash required).
+
+### Option C — macOS / Linux local setup
+
+1. Install Git, Node.js 22+, VS Code, Azure CLI, and Bun (`curl -fsSL https://bun.sh/install | bash`).
+2. `git clone …`, `cd launchline`, `bun install`, `bun run build:sdk`.
+3. If `bun install` fails on `grpc-tools`: `bun install --ignore-scripts`, install `protoc` (`brew install protobuf` / `apt-get install protobuf-compiler`) and link it:
    ```bash
    ln -sf "$(command -v protoc)" "$(node -e 'console.log(require("path").dirname(require.resolve("grpc-tools/package.json",{paths:["apps/vscode"]})))')/bin/protoc"
    ```
-3. Build the SDK once (and after every SDK change):
-   ```bash
-   bun run build:sdk
-   ```
-4. Optional, for the debugger: `cp apps/vscode/.env.example apps/vscode/.env`.
-5. Optional, for screenshots: `cd apps/vscode && bunx playwright install chromium` (or set `UI_PREVIEW_CHROMIUM=/path/to/chrome`).
-6. Optional, for commits: install **gitleaks v8.19+** (the pre-commit hook needs it).
+4. Optional: `cp apps/vscode/.env.example apps/vscode/.env` (debugger), `cd apps/vscode && bunx playwright install chromium` (screenshots), gitleaks v8.19+ (commit hook).
 
 ---
 
@@ -612,7 +674,10 @@ Known environment-only test failures (root containers, no IPv6, git `insteadOf`)
 | Chat: "model or endpoint was not found" | Deployment name in `APPROVED_MODELS` doesn't exist, or wrong `endpointStyle` / base path |
 | Output: `[EgressGuard] Blocked outbound request to https://x` | Expected for non-approved hosts; if `x` is an approved internal service, add it to `launchline.network.allowedHosts` |
 | "blocked a request … model traffic may only go to the company Azure API Management gateway" | Something tried to call a model at a URL outside `apimBaseUrl` — check base URL / path style settings |
-| `bun install` fails on `grpc-tools` | Blocked download — see recipe 0, step 2 |
+| `bun install` fails on `grpc-tools` | Blocked download — see recipe 0 (option B step 5 / option C step 3) |
+| Windows: "path too long" / `ENAMETOOLONG` during install | Enable long paths (recipe 0, option B step 2) and clone to a short folder like `C:\src` |
+| Windows: `bun` / `node` not recognized | Reopen PowerShell after installing; check `$env:Path` |
+| No local tools at all | Use the GitHub build (recipe 0, option A) |
 | `Cannot find module '@launchline/…'` / missing `dist` | Run `bun run build:sdk` |
 | Commit blocked: "gitleaks is required" or `unknown command "git"` | Install gitleaks v8.19+ |
 | `ui:preview`: "Executable doesn't exist" | `bunx playwright install chromium` or `UI_PREVIEW_CHROMIUM=/path/to/chrome bun run ui:preview` |
