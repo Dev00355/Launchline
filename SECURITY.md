@@ -1,25 +1,28 @@
 # Security Policy
 
-## Supported Versions
+Launchline is an internal tool, distributed only inside the company. It is not a public product and does not take external vulnerability reports.
 
-We actively patch only the most recent minor release of Cline. Older versions receive fixes at our discretion.
+## Supported versions
 
-## Reporting a Vulnerability
+Only the latest internally released `.vsix` is supported. Older builds should be replaced through the normal internal distribution channel.
 
-We appreciate your efforts to responsibly disclose your findings and will make every effort to acknowledge your contributions.
+## Reporting a security issue
 
-To report a security issue, please submit your report through our [Bugcrowd Vulnerability Disclosure Program](https://bugcrowd.com/engagements/clinebot-vdp-ess). Bugcrowd will manage communication and triage on our behalf.
+<!-- TODO(enterprise): replace the placeholders below with the company's real contacts. -->
 
-When reporting, please include:
+Report suspected vulnerabilities, data exposure or policy bypasses (for example, any network request from the extension that does not go to the company Azure API Management gateway or Microsoft Entra ID) to:
 
-- A short summary of the issue
-- Steps to reproduce or a proof of concept
-- Any logs, stack traces, or screenshots that might help us understand the problem
+- **Security team:** `security@<your-company>.example` (placeholder)
+- **Internal ticket queue:** `<link to the security / developer-platform queue>` (placeholder)
 
-Please keep the details private until a resolution has been reached.
+Please include:
 
-## Escalation
+- A short summary of the issue and its impact
+- The Launchline version (Settings → About) and your OS / VS Code version
+- Steps to reproduce, and any logs from the *Launchline* output channel or the output of **Launchline: Show Network Diagnostics**
 
-If you are unable to submit through Bugcrowd, you may send an email to security@cline.bot.
+Do not post vulnerability details in public channels or upstream (Cline) issue trackers.
 
-Thank you for helping us keep Cline users safe.
+## Upstream
+
+Launchline is based on the open-source Cline project (Apache License 2.0). Security fixes from upstream are not merged automatically; the owning team evaluates and ports them as needed.

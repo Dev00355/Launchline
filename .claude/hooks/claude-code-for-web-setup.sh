@@ -1,4 +1,6 @@
 #!/bin/bash
+# SessionStart hook for Claude Code cloud sessions: installs dependencies and
+# builds what the Launchline extension needs before an agent starts working.
 set -euo pipefail
 
 # Only run in Claude Code remote environments
@@ -8,44 +10,31 @@ fi
 
 cd "$CLAUDE_PROJECT_DIR"
 
-echo "=== Claude Code for Web Setup ==="
-echo ""
+echo "=== Launchline cloud session setup ==="
 
-# Install latest gh CLI tool
-echo "Installing GitHub CLI..."
-GH_VERSION=$(curl -s https://api.github.com/repos/cli/cli/releases/latest | grep '"tag_name"' | cut -d'"' -f4 | sed 's/^v//')
-curl -sL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_amd64.tar.gz" -o /tmp/gh.tar.gz
-tar -xzf /tmp/gh.tar.gz -C /tmp
-sudo mv "/tmp/gh_${GH_VERSION}_linux_amd64/bin/gh" /usr/local/bin/gh
-rm -rf /tmp/gh.tar.gz /tmp/gh_${GH_VERSION}_linux_amd64
-echo "Installed gh version: $(gh --version | head -1)"
-echo ""
-
-# Check if GITHUB_TOKEN is set and configure gh
-if [ -n "${GITHUB_TOKEN:-}" ]; then
-  echo "GITHUB_TOKEN is configured - gh CLI is ready to use"
-  echo ""
-  echo "You can use gh commands directly, for example:"
-  echo "  gh issue list --repo cline/cline --limit 5"
-  echo "  gh pr list --repo cline/cline --state open"
-  echo "  gh issue view 123 --repo cline/cline"
-  echo ""
-else
-  echo "GITHUB_TOKEN is not set - gh CLI will have limited functionality"
-  echo ""
-  echo "To enable full GitHub API access:"
-  echo "1. Create a Fine-grained Personal Access Token at https://github.com/settings/tokens?type=beta"
-  echo "2. Add it as GITHUB_TOKEN in your Claude Code environment settings"
-  echo ""
+# Install dependencies. grpc-tools downloads a prebuilt protoc in its install
+# script; when that host is blocked, install without lifecycle scripts and use
+# the system protoc instead (apt package protobuf-compiler).
+echo "Installing dependencies..."
+if ! bun install; then
+  echo "bun install failed (likely a blocked binary download); retrying without install scripts..."
+  bun install --ignore-scripts
 fi
 
-# Install project dependencies
-echo "Installing dependencies..."
-bun run install:all
+GRPC_TOOLS_DIR=$(node -e 'console.log(require("path").dirname(require.resolve("grpc-tools/package.json",{paths:["apps/vscode"]})))' 2>/dev/null || true)
+if [ -n "$GRPC_TOOLS_DIR" ] && [ ! -e "$GRPC_TOOLS_DIR/bin/protoc" ] && command -v protoc >/dev/null 2>&1; then
+  echo "Using system protoc for grpc-tools"
+  mkdir -p "$GRPC_TOOLS_DIR/bin"
+  ln -sf "$(command -v protoc)" "$GRPC_TOOLS_DIR/bin/protoc"
+fi
 
-# Generate gRPC/protobuf types (required for TypeScript)
+# SDK packages resolve each other through compiled dist/.
+echo "Building SDK packages..."
+bun run build:sdk
+
+# Generate gRPC/protobuf types for the extension and webview.
 echo "Generating proto types..."
-bun run protos
+(cd apps/vscode && bun run protos)
 
 echo ""
-echo "Session setup complete!"
+echo "Session setup complete. See AGENTS.md for build, test and packaging commands."
