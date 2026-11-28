@@ -1,6 +1,4 @@
-import { CORE_BUILD_VERSION } from "@cline/core"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { version as extensionVersion } from "../../package.json"
 import { buildSdkProviderConfig } from "./sdk-api-handler"
 
 const mocks = vi.hoisted(() => {
@@ -27,7 +25,6 @@ describe("buildSdkProviderConfig", () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
 	})
-
 })
 
 describe("buildSdkProviderConfig (enterprise lock-down)", () => {

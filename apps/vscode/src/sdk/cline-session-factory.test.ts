@@ -3,10 +3,7 @@ import os from "node:os"
 import path from "node:path"
 import type { CoreSessionConfig } from "@cline/core"
 import * as LlmsModels from "@cline/llms"
-import { ApiFormat } from "@shared/proto/cline/models"
-import { Logger } from "@shared/services/Logger"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import * as netModule from "@/shared/net"
 import {
 	buildResumeSessionInput,
 	buildSessionConfig,
@@ -17,7 +14,6 @@ import {
 	normalizeSdkBaseUrl,
 	resolveApiKey,
 	resolveAzureProviderConfig,
-	resolveProviderFetch,
 	updateHistoryItem,
 } from "./cline-session-factory"
 import { parseProviderId } from "./model-catalog/provider-id"
@@ -290,9 +286,7 @@ describe("normalizeSdkBaseUrl", () => {
 // resolveProviderFetch
 // ---------------------------------------------------------------------------
 
-describe("resolveProviderFetch", () => {
-
-})
+describe("resolveProviderFetch", () => {})
 
 // ---------------------------------------------------------------------------
 // normalizeProviderReasoningSettings
@@ -362,7 +356,6 @@ describe("normalizeProviderReasoningSettings", () => {
 // ---------------------------------------------------------------------------
 
 describe("buildSessionConfig", () => {
-
 	it("resolves ClinePass from the shared Cline OAuth credentials", async () => {
 		mocks.providerSettingsManager.getProviderSettings.mockImplementation((providerId?: string) => {
 			if (providerId !== "cline") {
@@ -672,7 +665,6 @@ describe("buildSessionConfig", () => {
 		expect(config.knownModels).toBe(providerConfigKnownModels)
 	})
 
-
 	it("keeps -1 OpenAI Compatible values out of request settings and fallback knownModels", async () => {
 		mocks.stateManager.getApiConfiguration.mockReturnValue({
 			actModeApiProvider: "openai",
@@ -822,7 +814,6 @@ describe("buildSessionConfig", () => {
 		expect(planConfig.systemPrompt).not.toContain("switch_to_act_mode")
 		expect(planConfig.systemPrompt).toContain("Plan/Act toggle")
 	})
-
 })
 
 // ---------------------------------------------------------------------------

@@ -1,8 +1,8 @@
-import { setAllowedHostsForTesting } from "@/enterprise/egress-guard"
 import http from "node:http"
 import net, { type AddressInfo } from "node:net"
 import { Agent, fetch as undiciFetch } from "undici"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import { setAllowedHostsForTesting } from "@/enterprise/egress-guard"
 import { fetchWithoutIdleTimeouts } from "./net"
 
 // A server that answers headers immediately and then stays silent before
