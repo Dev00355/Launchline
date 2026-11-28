@@ -1,4 +1,6 @@
 import type { ApiConfiguration } from "@shared/api"
+import { applyEnterpriseApiConfiguration } from "@shared/enterprise/models"
+import { getEnterpriseNetworkConfig } from "@/enterprise/settings"
 import {
 	ApiHandlerSettingsKeys,
 	type GlobalState,
@@ -416,8 +418,9 @@ export class StateManager {
 			throw new Error(STATE_MANAGER_NOT_INITIALIZED)
 		}
 
-		// Construct API configuration from cached component keys
-		return this.constructApiConfigurationFromCache()
+		// Construct API configuration from cached component keys, then lock it to
+		// the enterprise provider (Azure APIM + Entra ID, approved models only).
+		return applyEnterpriseApiConfiguration(this.constructApiConfigurationFromCache(), getEnterpriseNetworkConfig())
 	}
 
 	/**

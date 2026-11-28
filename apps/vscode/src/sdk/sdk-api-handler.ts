@@ -7,78 +7,22 @@
 // returned here. Both share the same provider/model/key/baseUrl resolution so
 // there is no second source of truth.
 
-import { CORE_BUILD_VERSION, SessionSource } from "@cline/core"
-import { type ApiHandler, createHandler, type ProviderConfig, resolveProviderRequestHeaders } from "@cline/llms"
+import { type ApiHandler, createHandler, type ProviderConfig } from "@cline/llms"
 import type { ApiConfiguration } from "@shared/api"
-import { ClineClient } from "@shared/cline"
-import { Logger } from "@shared/services/Logger"
 import type { Mode } from "@shared/storage/types"
 import { reasoningEffortFromThinkingBudget } from "@shared/utils/reasoning-support"
-import { ExtensionRegistryInfo } from "@/registry"
-import { buildBedrockProviderConfig } from "./bedrock-config"
+import { ENTERPRISE_API_PROVIDER } from "@shared/enterprise/config"
+import { applyEnterpriseApiConfiguration } from "@shared/enterprise/models"
+import { getEnterpriseNetworkConfig } from "@/enterprise/settings"
 import {
 	type HostClientContext,
 	resolveApiKey,
 	resolveBaseUrl,
 	resolveClineRequestClientContext,
 	resolveModelId,
-	resolveOllamaProviderConfig,
 	resolveProviderFetch,
-	resolveVertexProviderConfig,
 } from "./cline-session-factory"
 import { toSdkProviderId } from "./model-catalog/sdk-provider-id"
-import { getProviderSettingsManager } from "./provider-migration"
-
-/**
- * Resolve the request headers for a standalone handler.
- *
- * Delegates to the same `resolveProviderRequestHeaders` policy the session path
- * uses (see `local-runtime-bootstrap.ts` in `@cline/core`), so the Cline surface
- * identity headers — `X-CLIENT-TYPE`, `X-CLIENT-VERSION`, `X-PLATFORM`,
- * `User-Agent`, … — are identical whether a request comes from a task or from a
- * one-shot utility caller. Without them the Cline gateway rejects requests for
- * models restricted to Cline product surfaces (free models) with HTTP 403.
- *
- * No `sessionId` is passed: a standalone handler is not a task, so `X-Task-ID`
- * is omitted rather than sent empty (the pre-SDK extension sent an empty value
- * here, so nothing server-side depends on it).
- */
-function resolveRequestHeaders(
-	providerId: string,
-	client: Partial<HostClientContext> | undefined,
-): Record<string, string> | undefined {
-	return resolveProviderRequestHeaders({
-		providerId,
-		source: SessionSource.VSCODE,
-		defaultSource: SessionSource.VSCODE,
-		client: {
-			name: client?.name ?? ClineClient.VSCode,
-			version: client?.version ?? ExtensionRegistryInfo.version,
-			platform: client?.platform,
-			platformVersion: client?.platformVersion,
-			isMultiRoot: client?.isMultiRoot,
-		},
-		// The core's own build version, which is what a session from
-		// `local-runtime-bootstrap` sends as `X-CORE-VERSION` — not the
-		// extension's version, so the two paths agree by construction.
-		coreVersion: CORE_BUILD_VERSION,
-		headers: {
-			// Custom headers the user configured for this provider in
-			// providers.json, layered under the required headers exactly as the
-			// session path layers them.
-			stored: resolveStoredProviderHeaders(providerId),
-		},
-	})
-}
-
-function resolveStoredProviderHeaders(providerId: string): Record<string, string> | undefined {
-	try {
-		return getProviderSettingsManager().getProviderSettings(providerId)?.headers
-	} catch {
-		Logger.warn(`[SdkApiHandler] Failed to read stored headers for ${providerId} from providers.json`)
-		return undefined
-	}
-}
 
 export interface BuildApiHandlerOptions {
 	/**
@@ -118,7 +62,10 @@ export function buildSdkProviderConfig(
 	mode: Mode,
 	options?: BuildApiHandlerOptions,
 ): ProviderConfig {
-	const providerId = (mode === "plan" ? configuration.planModeApiProvider : configuration.actModeApiProvider) ?? "cline"
+	// Enterprise build: always the OpenAI-compatible provider on the APIM gateway,
+	// whatever configuration object the caller passed in.
+	configuration = applyEnterpriseApiConfiguration(configuration, getEnterpriseNetworkConfig())
+	const providerId = ENTERPRISE_API_PROVIDER
 
 	const apiKey = resolveApiKey(providerId, configuration)
 	const modelId = resolveModelId(providerId, mode, configuration)
@@ -128,9 +75,10 @@ export function buildSdkProviderConfig(
 	const legacyThinkingBudgetTokens =
 		mode === "plan" ? configuration.planModeThinkingBudgetTokens : configuration.actModeThinkingBudgetTokens
 
-	const vertexProviderConfig = providerId === "vertex" ? resolveVertexProviderConfig(configuration) : undefined
 	const sdkProviderId = toSdkProviderId(providerId)
-	const headers = resolveRequestHeaders(sdkProviderId, options?.client)
+	// No Cline client-identity or user-stored headers: the APIM fetch adds the
+	// Entra ID token and the company routing headers itself.
+	const headers: Record<string, string> | undefined = undefined
 
 	const base: ProviderConfig = {
 		providerId: sdkProviderId,
@@ -138,18 +86,10 @@ export function buildSdkProviderConfig(
 		apiKey: apiKey ?? "",
 		baseUrl,
 		...(headers ? { headers } : {}),
-		...(vertexProviderConfig ?? {}),
-		// Proxy-aware fetch (see .clinerules/network.md); local model servers get
-		// the variant without undici's idle timeouts.
+		// APIM-only fetch: Entra ID bearer token, APIM headers, api-version,
+		// and a hard refusal of any non-APIM URL.
 		fetch: resolveProviderFetch(sdkProviderId, baseUrl),
-		// Bedrock needs its region + structured AWS auth options forwarded to the
-		// SDK gateway. Without these, a pasted Bedrock API key / region is dropped.
-		...(providerId === "bedrock" ? buildBedrockProviderConfig(configuration, mode) : {}),
-		// Ollama carries the user's request timeout and context window
-		// (`num_ctx`) on the provider config; without this, standalone callers
-		// ignore an explicit Request Timeout setting and load models with
-		// Ollama's 4096-token server default.
-		...(providerId === "ollama" ? resolveOllamaProviderConfig(configuration, modelId) : {}),
+		timeoutMs: getEnterpriseNetworkConfig().requestTimeoutMs,
 	}
 
 	if (options?.disableReasoning) {

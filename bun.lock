@@ -22,6 +22,7 @@
       "version": "4.1.28",
       "dependencies": {
         "@anthropic-ai/sdk": "^0.37.0",
+        "@azure/identity": "^4",
         "@bufbuild/protobuf": "^2.2.5",
         "@cline/agents": "workspace:*",
         "@cline/core": "workspace:*",

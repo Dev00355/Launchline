@@ -11,30 +11,27 @@ export interface ClineEnvironmentConfig {
 	readonly workOsClientId: string;
 }
 
+/**
+ * Enterprise build: Cline Cloud (app.cline.bot / api.cline.bot, WorkOS sign-in,
+ * hosted MCP) is not used. Every environment points at the reserved `.invalid`
+ * TLD (RFC 2606), which can never resolve, so any leftover cloud call fails
+ * locally instead of reaching a public endpoint.
+ */
+export const CLINE_CLOUD_DISABLED_BASE_URL = "https://cline-cloud.disabled.invalid";
+
+const DISABLED_CLOUD_ENVIRONMENT = {
+	appBaseUrl: CLINE_CLOUD_DISABLED_BASE_URL,
+	apiBaseUrl: CLINE_CLOUD_DISABLED_BASE_URL,
+	mcpBaseUrl: `${CLINE_CLOUD_DISABLED_BASE_URL}/v1/mcp`,
+	workOsClientId: "",
+} as const;
+
 export const CLINE_ENVIRONMENTS: Readonly<
 	Record<ClineEnvironment, ClineEnvironmentConfig>
 > = {
-	production: {
-		environment: "production",
-		appBaseUrl: "https://app.cline.bot",
-		apiBaseUrl: "https://api.cline.bot",
-		mcpBaseUrl: "https://api.cline.bot/v1/mcp",
-		workOsClientId: "client_01K3A541FN8TA3EPPHTD2325AR",
-	},
-	staging: {
-		environment: "staging",
-		appBaseUrl: "https://staging-app.cline.bot",
-		apiBaseUrl: "https://core-api.staging.int.cline.bot",
-		mcpBaseUrl: "https://core-api.staging.int.cline.bot/v1/mcp",
-		workOsClientId: "client_01K3A5415VF6QBQBG3XYCW91G6",
-	},
-	local: {
-		environment: "local",
-		appBaseUrl: "http://localhost:3000",
-		apiBaseUrl: "http://localhost:7777",
-		mcpBaseUrl: "http://localhost:7777/v1/mcp",
-		workOsClientId: "client_01K6XQAY7JK6T5HXVSZW2S5VYK",
-	},
+	production: { environment: "production", ...DISABLED_CLOUD_ENVIRONMENT },
+	staging: { environment: "staging", ...DISABLED_CLOUD_ENVIRONMENT },
+	local: { environment: "local", ...DISABLED_CLOUD_ENVIRONMENT },
 };
 
 export const DEFAULT_CLINE_ENVIRONMENT: ClineEnvironment = "production";

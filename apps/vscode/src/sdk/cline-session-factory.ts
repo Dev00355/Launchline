@@ -33,12 +33,16 @@ import type { ApiConfiguration } from "@shared/api"
 import { ClineClient } from "@shared/cline"
 import type { HistoryItem } from "@shared/HistoryItem"
 import { DEFAULT_LANGUAGE_SETTINGS, getLanguageKey, type LanguageDisplay } from "@shared/Languages"
+import { APPROVED_MODELS, ENTERPRISE_API_PROVIDER, findApprovedModel } from "@shared/enterprise/config"
+import { approvedModelCapabilities, resolveApprovedModel } from "@shared/enterprise/models"
 import { toLegacyApiProvider } from "@shared/model-catalog/provider-helpers"
 import { Logger } from "@shared/services/Logger"
 import type { Settings } from "@shared/storage/state-keys"
 import type { Mode } from "@shared/storage/types"
 import { stringifyVsCodeLmModelSelector } from "@shared/vsCodeSelectorUtils"
 import { StateManager } from "@/core/storage/StateManager"
+import { createApimFetch } from "@/enterprise/apim-fetch"
+import { getEnterpriseNetworkConfig } from "@/enterprise/settings"
 import { HostProvider } from "@/hosts/host-provider"
 import { ExtensionRegistryInfo } from "@/registry"
 import { getDistinctId } from "@/services/logging/distinctId"
@@ -244,6 +248,25 @@ function resolveOpenAiCompatibleMaxTokens(config: ApiConfiguration | undefined, 
 	return positiveFiniteNumber(modelInfo?.maxTokens)
 }
 
+/** Approved APIM deployments as SDK model metadata, keyed by deployment id. */
+export function buildApprovedKnownModels(): Record<string, SdkModelInfo> {
+	return Object.fromEntries(
+		APPROVED_MODELS.map((model) => [
+			model.id,
+			{
+				id: model.id,
+				name: model.name,
+				description: model.description,
+				contextWindow: model.contextWindow,
+				maxTokens: model.maxOutputTokens,
+				capabilities: approvedModelCapabilities(model) as NonNullable<SdkModelInfo["capabilities"]>,
+				...(model.systemRole ? { systemRole: model.systemRole } : {}),
+				...(model.temperature !== undefined ? { temperature: model.temperature } : {}),
+			} satisfies SdkModelInfo,
+		]),
+	)
+}
+
 function toSdkModelInfo(selection: ResolvedModelSelection): SdkModelInfo {
 	const modelInfo = selection.modelInfo
 	// Seed from the SDK capability list preserved at the catalog boundary
@@ -432,7 +455,7 @@ const PROVIDER_MODEL_ID_MAP: Record<string, { plan: keyof ApiConfiguration; act:
 // Provider/model defaults
 // ---------------------------------------------------------------------------
 
-const DEFAULT_PROVIDER_ID = "cline"
+const DEFAULT_PROVIDER_ID = ENTERPRISE_API_PROVIDER
 
 /**
  * Providers whose model list comes from a live local endpoint (Ollama's
@@ -761,7 +784,21 @@ function isLocalNetworkUrl(baseUrl: string | undefined): boolean {
 	return !host.includes(".") || /\.(localhost|local|internal)$/.test(host)
 }
 
-export function resolveProviderFetch(sdkProviderId: string, baseUrl: string | undefined): typeof globalThis.fetch {
+let apimFetch: typeof globalThis.fetch | undefined
+
+/**
+ * Enterprise build: every provider request goes through the APIM fetch, which
+ * only allows the configured Azure APIM gateway, attaches the Microsoft Entra
+ * ID bearer token and APIM headers, and rejects anything else. The underlying
+ * transport stays the proxy/CA-aware `fetch`.
+ */
+export function resolveProviderFetch(_sdkProviderId: string, _baseUrl: string | undefined): typeof globalThis.fetch {
+	apimFetch ??= createApimFetch({ baseFetch: fetch })
+	return apimFetch
+}
+
+/** Upstream local-server transport selection, kept for reference/tests. */
+export function resolveUpstreamProviderFetch(sdkProviderId: string, baseUrl: string | undefined): typeof globalThis.fetch {
 	return LOCAL_SERVER_PROVIDERS.has(sdkProviderId) && isLocalNetworkUrl(baseUrl) ? fetchWithoutIdleTimeouts : fetch
 }
 
@@ -994,6 +1031,32 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 		}
 	}
 
+	// Enterprise build: the only provider is OpenAI Compatible → Azure APIM.
+	// Override anything resolved above (runtime selections, providers.json
+	// fallbacks) so no other provider can ever be used for a session.
+	if (providerId !== ENTERPRISE_API_PROVIDER) {
+		Logger.warn(`[SessionFactory] Ignoring provider "${providerId}"; enterprise build only allows the APIM gateway`)
+		providerId = ENTERPRISE_API_PROVIDER
+		apiConfig = apiConfig ?? StateManager.get().getApiConfiguration()
+		modelId = resolveModelId(providerId, mode, apiConfig)
+		apiKey = resolveApiKey(providerId, apiConfig)
+		baseUrl = resolveBaseUrl(providerId, apiConfig)
+		apiLine = undefined
+		bedrockProviderConfig = undefined
+		vertexProviderConfig = undefined
+		sapProviderConfig = undefined
+		ollamaProviderConfig = undefined
+		azureProviderConfig = resolveAzureProviderConfig(apiConfig)
+	}
+	{
+		const network = getEnterpriseNetworkConfig()
+		baseUrl = network.apimBaseUrl
+		const approved = findApprovedModel(modelId)
+		if (!approved) {
+			modelId = resolveApprovedModel(apiConfig, mode).id
+		}
+	}
+
 	// Final defaults. Keep this aligned with the provider catalog so the UI and
 	// session factory share one source of truth for default models.
 	providerId = providerId ?? DEFAULT_PROVIDER_ID
@@ -1099,6 +1162,9 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 		// the webview/display path.
 		getProviderSettingsManager(resolveDataDir())
 		knownModels = await getModelsForProvider(sdkProviderId)
+		// Enterprise build: the approved Azure AI Foundry deployments are the
+		// authoritative catalog (context window, output limit, capabilities).
+		knownModels = { ...(knownModels ?? {}), ...buildApprovedKnownModels() }
 		// Only inject host-resolved metadata that carries real information
 		// (catalog/state base or user overrides). Pure fallback fabrications
 		// must not reach the runtime; the SDK's own resolution handles those.
