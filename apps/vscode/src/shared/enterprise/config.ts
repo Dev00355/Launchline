@@ -39,6 +39,21 @@ export const ENTERPRISE_HOME_DIR_NAME = ".launchline"
 export const ENTERPRISE_DOCUMENTS_DIR_NAME = "Launchline"
 
 /**
+ * Workspace rules folder and ignore file. The branded names are where new
+ * rules, workflows and hooks are created; the upstream `.clinerules/` folder
+ * and `.clineignore` file keep working as fallbacks. When both folders exist
+ * they are both loaded, and a branded rule overrides a legacy rule with the
+ * same name. Must match `ENTERPRISE_RULES_DIR_NAME` in
+ * sdk/packages/shared/src/storage/paths.ts.
+ */
+export const ENTERPRISE_RULES_DIR_NAME = ".launchlinerules"
+export const LEGACY_RULES_DIR_NAME = ".clinerules"
+/** Discovery order: legacy first, branded last (later entries win on name clashes). */
+export const WORKSPACE_RULES_DIR_NAMES = [LEGACY_RULES_DIR_NAME, ENTERPRISE_RULES_DIR_NAME] as const
+export const ENTERPRISE_IGNORE_FILE_NAME = ".launchlineignore"
+export const LEGACY_IGNORE_FILE_NAME = ".clineignore"
+
+/**
  * Base URL for "learn more" documentation links in the UI. Defaults to the
  * upstream (Apache-2.0) Cline docs, which describe the same features.
  * TODO(enterprise): point at an internal documentation mirror.

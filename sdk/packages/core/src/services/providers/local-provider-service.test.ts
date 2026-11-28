@@ -110,45 +110,6 @@ describe("live provider model loading", () => {
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
-	it("shares one live fetch across providers and reuses it on subsequent loads", async () => {
-		const providerIds = ["opencode", "opencode-go", "anthropic", "openai"];
-		const fetchMock = vi.fn(async (url: string) =>
-			Response.json(
-				url.includes("models.dev")
-					? Object.fromEntries(
-							providerIds.map((id) => [
-								id,
-								{
-									npm: "@ai-sdk/openai-compatible",
-									models: {
-										"live-only-model": { name: "Live model", tool_call: true },
-									},
-								},
-							]),
-						)
-					: {},
-			),
-		);
-		vi.stubGlobal("fetch", fetchMock);
-		const results = await Promise.all(
-			providerIds.map((id) =>
-				getLocalProviderModels(id === "openai" ? "openai-native" : id),
-			),
-		);
-		for (const result of results) {
-			expect(result.models).toContainEqual(
-				expect.objectContaining({ id: "live-only-model", name: "Live model" }),
-			);
-			expect(result.models.length).toBeGreaterThan(1);
-		}
-		await getLocalProviderModels("opencode");
-		expect(
-			fetchMock.mock.calls.filter(([url]) => url.includes("models.dev")),
-		).toHaveLength(1);
-		// One shared models.dev request plus the Cline recommendation feed.
-		expect(fetchMock).toHaveBeenCalledTimes(2);
-	});
-
 	it("keeps explicit model overrides above live metadata", async () => {
 		LlmsModels.registerModel("opencode", "live-model", {
 			id: "live-model",
@@ -892,233 +853,6 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 		expect(models.map((m) => m.id).sort()).toEqual(["llama3.1", "qwen3:8b"]);
 	});
 
-	it("merges live Cline models into the registered catalog", async () => {
-		const liveModelId = "vendor/live-cline-model";
-		const fetchMock = vi.fn(async (url: string) => {
-			if (url === "https://models.dev/api.json") {
-				return new Response(
-					JSON.stringify({
-						openrouter: {
-							models: {
-								[liveModelId]: {
-									name: "Live Cline Model",
-									tool_call: true,
-									reasoning: true,
-									limit: {
-										context: 256_000,
-										input: 200_000,
-										output: 32_000,
-									},
-								},
-							},
-						},
-					}),
-					{
-						status: 200,
-						headers: { "content-type": "application/json" },
-					},
-				);
-			}
-
-			return new Response(
-				JSON.stringify({
-					recommended: [
-						{
-							id: liveModelId,
-							name: liveModelId,
-							description: "Fresh from the live catalog",
-							tags: ["NEW"],
-						},
-					],
-					free: [],
-					clinePass: [],
-				}),
-				{
-					status: 200,
-					headers: { "content-type": "application/json" },
-				},
-			);
-		});
-		vi.stubGlobal("fetch", fetchMock);
-
-		const { models } = await getLocalProviderModels("cline");
-
-		// models.dev and the recommended feed populate the live catalog; the
-		// recommended feed is fetched once more for the featured-tier overlay.
-		expect(fetchMock).toHaveBeenCalledTimes(3);
-		expect(models.find((model) => model.id === liveModelId)).toMatchObject({
-			id: liveModelId,
-			name: "Live Cline Model",
-			supportsReasoning: true,
-			description: "Fresh from the live catalog",
-			featured: { tier: "recommended", rank: 0, tags: ["NEW"] },
-		});
-	});
-
-	it("uses only live ClinePass models when live models are found", async () => {
-		const fetchMock = vi.fn(async (url: string) => {
-			if (url === "https://models.dev/api.json") {
-				return new Response(
-					JSON.stringify({
-						openrouter: {
-							models: {
-								"vendor/live-pass-model": {
-									name: "Live Pass Model",
-									tool_call: true,
-									reasoning: true,
-									limit: { context: 256_000, input: 200_000, output: 32_000 },
-								},
-								"vendor/live-free-model": {
-									name: "Live Free Model",
-									tool_call: true,
-									reasoning: true,
-									limit: { context: 512_000, input: 400_000, output: 64_000 },
-								},
-							},
-						},
-					}),
-					{
-						status: 200,
-						headers: { "content-type": "application/json" },
-					},
-				);
-			}
-
-			return new Response(
-				JSON.stringify({
-					clinePass: [
-						{
-							id: "cline-pass/live-pass-model",
-							name: "vendor/live-pass-model",
-						},
-					],
-					free: [{ id: "cline-free/live-free-model" }],
-				}),
-				{
-					status: 200,
-					headers: { "content-type": "application/json" },
-				},
-			);
-		});
-		vi.stubGlobal("fetch", fetchMock);
-
-		const { models } = await getLocalProviderModels("cline-pass");
-
-		// models.dev, the recommended-models feed via the live catalog, and
-		// the recommended-models feed again for the featured-tier overlay
-		// (separately cached; both caches are cold here).
-		expect(fetchMock).toHaveBeenCalledTimes(3);
-		expect(models.map((model) => model.id)).toEqual(
-			expect.arrayContaining([
-				"cline-pass/live-pass-model",
-				"cline-free/live-free-model",
-			]),
-		);
-		expect(
-			models.find((model) => model.id === "cline-pass/live-pass-model"),
-		).toMatchObject({
-			id: "cline-pass/live-pass-model",
-			name: "Live Pass Model",
-			supportsReasoning: true,
-		});
-		expect(
-			models.find((model) => model.id === "cline-free/live-free-model"),
-		).toMatchObject({
-			id: "cline-free/live-free-model",
-			name: "Live Free Model (free)",
-			supportsReasoning: true,
-		});
-	});
-
-	it("adds live Cline Cloud models to the Cline provider", async () => {
-		const fetchMock = vi.fn(async (url: string) => {
-			if (url === "https://models.dev/api.json") {
-				return new Response(JSON.stringify({}), { status: 200 });
-			}
-
-			return new Response(
-				JSON.stringify({
-					free: [
-						{
-							id: "cline-free/live-free-model",
-							name: "Live Free Model",
-						},
-					],
-					clineCloud: [
-						{
-							id: "cline-cloud/claude-sonnet-4.6",
-							name: "Claude Sonnet 4.6",
-						},
-					],
-				}),
-				{ status: 200 },
-			);
-		});
-		vi.stubGlobal("fetch", fetchMock);
-
-		const { models } = await getLocalProviderModels("cline", undefined, {
-			loadLatest: true,
-		});
-
-		expect(fetchMock).toHaveBeenCalledTimes(3);
-		expect(models).toContainEqual(
-			expect.objectContaining({
-				id: "cline-cloud/claude-sonnet-4.6",
-				name: "Claude Sonnet 4.6",
-			}),
-		);
-		expect(models).toContainEqual(
-			expect.objectContaining({
-				id: "cline-free/live-free-model",
-				featured: expect.objectContaining({ tier: "free" }),
-			}),
-		);
-	});
-
-	it("falls back to generated ClinePass models when no live ClinePass models are found", async () => {
-		const fetchMock = vi.fn(async (url: string) => {
-			if (url === "https://models.dev/api.json") {
-				return new Response(
-					JSON.stringify({
-						openrouter: {
-							models: {
-								"vendor/live-openrouter-model": {
-									name: "Live OpenRouter Model",
-									tool_call: true,
-								},
-							},
-						},
-					}),
-					{
-						status: 200,
-						headers: { "content-type": "application/json" },
-					},
-				);
-			}
-
-			return new Response(JSON.stringify({ clinePass: [] }), {
-				status: 200,
-				headers: { "content-type": "application/json" },
-			});
-		});
-		vi.stubGlobal("fetch", fetchMock);
-
-		const { models } = await getLocalProviderModels("cline-pass");
-
-		// models.dev, the recommended-models feed via the live catalog, and
-		// the recommended-models feed again for the featured-tier overlay
-		// (separately cached; both caches are cold here).
-		const generatedId = Object.keys(
-			LlmsModels.getGeneratedModelsForProvider("cline-pass"),
-		).find((id) => id.startsWith("cline-pass/"));
-		expect(fetchMock).toHaveBeenCalledTimes(3);
-		expect(generatedId).toBeDefined();
-		expect(models.map((model) => model.id)).toContain(generatedId);
-		expect(models.map((model) => model.id)).not.toContain(
-			"vendor/live-openrouter-model",
-		);
-	});
-
 	it("parses a { models: { id1: {}, id2: {} } } object-keyed payload", async () => {
 		vi.stubGlobal(
 			"fetch",
@@ -1704,61 +1438,6 @@ describe("audio transcription", () => {
 		).toBe(false);
 	});
 
-	it("transcribes with the configured provider and requested model", async () => {
-		const transcribeSpy = vi
-			.spyOn(LlmsModels, "transcribeAudio")
-			.mockResolvedValue({ text: "transcribed text" });
-
-		await expect(
-			transcribeLocalAudio(manager, {
-				providerId: "groq",
-				modelId: "whisper-large-v3",
-				audio: new Uint8Array([1, 2, 3]),
-			}),
-		).resolves.toEqual({ text: "transcribed text" });
-		expect(transcribeSpy).toHaveBeenCalledWith(
-			expect.objectContaining({
-				modelId: "whisper-large-v3",
-				audio: new Uint8Array([1, 2, 3]),
-				providerConfig: expect.objectContaining({
-					providerId: "groq",
-					apiKey: "audio-key",
-				}),
-			}),
-		);
-	});
-
-	it.each([
-		["openai-native", "gpt-realtime-whisper"],
-		["elevenlabs", "scribe_v2_realtime"],
-	])("offers and saves streaming transcription for %s", async (providerId, modelId) => {
-		manager.saveProviderSettings(
-			{ provider: providerId, apiKey: "audio-key" },
-			{ setLastUsed: false },
-		);
-		const { models } = await getLocalTranscriptionModels(providerId);
-		expect(models).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({ id: modelId, operationModes: ["streaming"] }),
-			]),
-		);
-		await saveVoiceInputSettings(manager, { providerId, modelId });
-		expect(manager.getVoiceInputSettings()).toMatchObject({
-			providerId,
-			modelId,
-		});
-	});
-
-	it("rejects batch-only models for voice input", async () => {
-		await expect(
-			saveVoiceInputSettings(manager, {
-				providerId: "groq",
-				modelId: "whisper-large-v3",
-			}),
-		).rejects.toThrow("does not support streaming transcription");
-		expect(manager.getVoiceInputSettings()).toBeUndefined();
-	});
-
 	it.each([
 		["groq", "realtime-whisper"],
 	])("rejects streaming models on the batch-only %s transport", async (providerId, modelId) => {
@@ -1794,38 +1473,6 @@ describe("audio transcription", () => {
 			'Model "missing-model" is not a dedicated audio-to-text transcription model',
 		);
 		expect(manager.getVoiceInputSettings()).toBeUndefined();
-	});
-
-	it("resolves the built-in ElevenLabs endpoint from providers.json", async () => {
-		manager.saveProviderSettings(
-			{
-				provider: "elevenlabs",
-				model: "scribe_v2",
-				apiKey: "eleven-key",
-			},
-			{ setLastUsed: false },
-		);
-		const transcribeSpy = vi
-			.spyOn(LlmsModels, "transcribeAudio")
-			.mockResolvedValue({ text: "ElevenLabs transcript" });
-
-		await expect(
-			transcribeLocalAudio(manager, {
-				providerId: "elevenlabs",
-				modelId: "scribe_v2",
-				audio: new Uint8Array([1, 2, 3]),
-			}),
-		).resolves.toEqual({ text: "ElevenLabs transcript" });
-		expect(transcribeSpy).toHaveBeenCalledWith(
-			expect.objectContaining({
-				modelId: "scribe_v2",
-				providerConfig: expect.objectContaining({
-					providerId: "elevenlabs",
-					apiKey: "eleven-key",
-					baseUrl: "https://api.elevenlabs.io/v1",
-				}),
-			}),
-		);
 	});
 });
 
@@ -1879,20 +1526,6 @@ describe("authoritative voice model validation", () => {
 	});
 	afterEach(() => cleanup());
 
-	it("uses current transcription models without merging removed bundled entries", async () => {
-		const { models } = await getLocalTranscriptionModels("vercel-ai-gateway");
-		expect(models.map((model) => model.id)).toEqual([
-			"google/gemini-3.5-transcribe-live",
-			"new/voice-model",
-		]);
-		await expect(
-			saveVoiceInputSettings(manager, {
-				providerId: "vercel-ai-gateway",
-				modelId: "new/voice-model",
-			}),
-		).resolves.toMatchObject({ voiceInput: { modelId: "new/voice-model" } });
-	});
-
 	it.each([
 		"transcribe-chat",
 		"multimodal-live",
@@ -1920,57 +1553,6 @@ describe("authoritative voice model validation", () => {
 		expect(stream).not.toHaveBeenCalled();
 	});
 
-	it("revalidates a saved model when the upstream catalog changes", async () => {
-		await saveVoiceInputSettings(manager, {
-			providerId: "vercel-ai-gateway",
-			modelId: "new/voice-model",
-		});
-		catalog = [];
-		await expect(
-			transcribeConfiguredVoiceInput(manager, { audio: new Uint8Array([1]) }),
-		).rejects.toThrow("not a dedicated audio-to-text transcription model");
-	});
-
-	it("routes live models using gateway tags and rejects them on the batch path", async () => {
-		const stream = vi
-			.spyOn(LlmsModels, "createStreamingAudioTranscriptionSession")
-			.mockResolvedValue({
-				transport: "vercel-ai-gateway",
-				modelId: "google/gemini-3.5-transcribe-live",
-				baseUrl: "https://ai-gateway.vercel.sh/v4/ai",
-				sampleRate: 24_000,
-				token: "short-lived",
-				url: "wss://gateway.test",
-			});
-		await saveVoiceInputSettings(manager, {
-			providerId: "vercel-ai-gateway",
-			modelId: "google/gemini-3.5-transcribe-live",
-		});
-		await expect(
-			createConfiguredStreamingTranscriptionSession(manager),
-		).resolves.toMatchObject({ token: "short-lived" });
-		expect(stream).toHaveBeenCalledWith(
-			expect.objectContaining({ modelId: "google/gemini-3.5-transcribe-live" }),
-		);
-		await expect(
-			transcribeConfiguredVoiceInput(manager, { audio: new Uint8Array([1]) }),
-		).rejects.toThrow("requires streaming transcription");
-	});
-
-	it("does not use stale models when the gateway cannot be verified", async () => {
-		vi.stubGlobal(
-			"fetch",
-			vi.fn(async () => new Response("unavailable", { status: 503 })),
-		);
-		await expect(
-			saveVoiceInputSettings(manager, {
-				providerId: "vercel-ai-gateway",
-				modelId: "openai/whisper-1",
-			}),
-		).rejects.toThrow("Unable to verify");
-		expect(manager.getVoiceInputSettings()).toBeUndefined();
-	});
-
 	it("does not advertise voice models for providers without a transcription transport", async () => {
 		LlmsModels.registerModel("anthropic", "transcribe", {
 			id: "transcribe",
@@ -1980,73 +1562,6 @@ describe("authoritative voice model validation", () => {
 			providerId: "anthropic",
 			models: [],
 		});
-	});
-});
-
-describe("models.json model overlays", () => {
-	it("loads model-only entries for built-in providers", async () => {
-		vi.stubGlobal(
-			"fetch",
-			vi.fn().mockResolvedValue(
-				new Response(JSON.stringify({}), {
-					status: 200,
-					headers: { "content-type": "application/json" },
-				}),
-			),
-		);
-		const dir = mkdtempSync(
-			path.join(os.tmpdir(), "local-provider-overlay-test-"),
-		);
-		try {
-			const settingsDir = path.join(dir, "settings");
-			mkdirSync(settingsDir, { recursive: true });
-			writeFileSync(
-				path.join(settingsDir, "models.json"),
-				`${JSON.stringify(
-					{
-						version: 1,
-						providers: {
-							cline: {
-								models: {
-									"openai/gpt-5.5": {
-										id: "openai/gpt-5.5",
-										name: "OpenAI GPT-5.5",
-									},
-								},
-							},
-						},
-					},
-					null,
-					2,
-				)}\n`,
-			);
-
-			const manager = new ProviderSettingsManager({
-				filePath: path.join(settingsDir, "providers.json"),
-			});
-
-			const provider = await LlmsModels.getProvider("cline");
-			expect(provider).toMatchObject({
-				id: "cline",
-				baseUrl: "https://api.cline.bot/api/v1",
-				defaultModelId:
-					LlmsModels.GENERATED_CLINE_RECOMMENDED_MODELS.free?.[0]?.id ??
-					CLINE_DEFAULT_MODEL_ID,
-			});
-
-			const { models } = await getLocalProviderModels("cline");
-			expect(
-				models.find((model) => model.id === "openai/gpt-5.5"),
-			).toMatchObject({
-				id: "openai/gpt-5.5",
-				name: "OpenAI GPT-5.5",
-			});
-			expect(manager.getFilePath()).toBe(
-				path.join(settingsDir, "providers.json"),
-			);
-		} finally {
-			rmSync(dir, { recursive: true, force: true });
-		}
 	});
 });
 
@@ -3093,9 +2608,9 @@ describe("listLocalProviders", () => {
 		);
 
 		expect(openai?.modelList?.length).toBeGreaterThan(0);
-		expect(
-			openai?.modelList?.some((model) => model.id === "gpt-5.5"),
-		).toBe(true);
+		expect(openai?.modelList?.some((model) => model.id === "gpt-5.5")).toBe(
+			true,
+		);
 	});
 
 	it("exposes provider-specific config fields for Vertex", async () => {

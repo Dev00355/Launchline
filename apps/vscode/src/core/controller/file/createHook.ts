@@ -3,7 +3,7 @@ import fs from "fs/promises"
 import path from "path"
 import { HookDiscoveryCache } from "../../hooks/HookDiscoveryCache"
 import { getHookTemplate } from "../../hooks/templates"
-import { isValidHookType, resolveHooksDirectory, VALID_HOOK_TYPES } from "../../hooks/utils"
+import { findExistingHook, isValidHookType, VALID_HOOK_TYPES } from "../../hooks/utils"
 import { Controller } from ".."
 import { refreshHooks } from "./refreshHooks"
 
@@ -19,8 +19,16 @@ export async function createHook(
 		throw new Error(`Invalid hook type: "${hookName}". Valid hook types are: ${VALID_HOOK_TYPES.join(", ")}`)
 	}
 
-	// Determine target directory
-	const hooksDir = await resolveHooksDirectory(isGlobal, workspaceName, globalHooksDirOverride)
+	// Refuse a duplicate when the same hook already exists in the legacy
+	// `.clinerules/hooks` folder (both folders run).
+	const existing = await findExistingHook(hookName, isGlobal, workspaceName, globalHooksDirOverride)
+	if (existing.hookPath) {
+		throw new Error(`Hook ${hookName} already exists at ${existing.hookPath}`)
+	}
+
+	// Target directory: the first lookup directory, i.e. `.launchlinerules/hooks`
+	// for workspace hooks (or the global hooks directory).
+	const hooksDir = existing.searchedDirs[0]
 
 	// Ensure directory exists
 	await fs.mkdir(hooksDir, { recursive: true })

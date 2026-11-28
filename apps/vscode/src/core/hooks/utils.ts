@@ -1,4 +1,4 @@
-import { ENTERPRISE_DOCUMENTS_DIR_NAME } from "@shared/enterprise/config"
+import { ENTERPRISE_DOCUMENTS_DIR_NAME, ENTERPRISE_RULES_DIR_NAME, LEGACY_RULES_DIR_NAME } from "@shared/enterprise/config"
 import fs from "fs/promises"
 import os from "os"
 import path from "path"
@@ -63,12 +63,47 @@ export async function resolveHooksDirectory(
 		if (!targetWorkspace) {
 			throw new Error(`Workspace "${workspaceName}" not found`)
 		}
-		return path.join(targetWorkspace, ".clinerules", "hooks")
+		return path.join(targetWorkspace, ENTERPRISE_RULES_DIR_NAME, "hooks")
 	}
 
 	// Single workspace: use getCwd
 	const cwd = await getCwd(getDesktopDir())
-	return path.join(cwd, ".clinerules", "hooks")
+	return path.join(cwd, ENTERPRISE_RULES_DIR_NAME, "hooks")
+}
+
+/**
+ * Directories an existing hook may live in, in lookup order. Enterprise build:
+ * workspace hooks are created in `.launchlinerules/hooks`, but hooks in the
+ * legacy `.clinerules/hooks` folder must stay deletable and toggleable.
+ */
+export async function resolveHookLookupDirectories(
+	isGlobal: boolean,
+	workspaceName?: string,
+	globalHooksDirOverride?: string,
+): Promise<string[]> {
+	const primary = await resolveHooksDirectory(isGlobal, workspaceName, globalHooksDirOverride)
+	if (isGlobal) {
+		return [primary]
+	}
+	const workspaceRoot = path.dirname(path.dirname(primary))
+	return [primary, path.join(workspaceRoot, LEGACY_RULES_DIR_NAME, "hooks")]
+}
+
+/** Find an existing hook in the branded folder first, then the legacy one. */
+export async function findExistingHook(
+	hookName: string,
+	isGlobal: boolean,
+	workspaceName?: string,
+	globalHooksDirOverride?: string,
+): Promise<{ hookPath: string | undefined; searchedDirs: string[] }> {
+	const searchedDirs = await resolveHookLookupDirectories(isGlobal, workspaceName, globalHooksDirOverride)
+	for (const dir of searchedDirs) {
+		const hookPath = await resolveExistingHookPath(dir, hookName)
+		if (hookPath) {
+			return { hookPath, searchedDirs }
+		}
+	}
+	return { hookPath: undefined, searchedDirs }
 }
 
 /**

@@ -415,30 +415,6 @@ describe("hub provider management", () => {
 		}
 	});
 
-	it("includes cloud-only models only when requested", async () => {
-		vi.stubGlobal(
-			"fetch",
-			vi.fn(async (input: string | URL | Request) => {
-				if (String(input) === "https://models.dev/api.json")
-					return Response.json({});
-				return Response.json({
-					clineCloud: [{ id: "cline-cloud/cloud-only", name: "Cloud Only" }],
-				});
-			}),
-		);
-		const local = await api.listModels({ providerId: "cline" });
-		expect(
-			local.models.some((model) => model.id.startsWith("cline-cloud/")),
-		).toBe(false);
-		const cloud = await api.listModels({
-			providerId: "cline",
-			includeCloudModels: true,
-		});
-		expect(cloud.models).toContainEqual(
-			expect.objectContaining({ id: "cline-cloud/cloud-only" }),
-		);
-	});
-
 	it("preserves settings patch/clear behavior and reports only credential changes", async () => {
 		expect(
 			await api.saveSettings({

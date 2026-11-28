@@ -8,7 +8,7 @@ interface FeatureTipItem {
 
 const FEATURE_TIPS: FeatureTipItem[] = [
 	{
-		text: "Add a .clinerules file to your project root to give Launchline project-specific instructions.",
+		text: "Add a .launchlinerules folder to your project root to give Launchline project-specific instructions.",
 	},
 	{
 		text: "Switch to Plan Mode to discuss and plan an approach before Launchline takes action.",

@@ -222,7 +222,7 @@ describe("DefaultRuntimeBuilder", () => {
 		tempDirs.push(tempHome, workspaceRoot);
 		setHomeDir(tempHome);
 
-		const globalAgentsDir = join(tempHome, ".cline", "agents");
+		const globalAgentsDir = join(tempHome, ".launchline", "agents");
 		mkdirSync(globalAgentsDir, { recursive: true });
 		writeFileSync(
 			join(globalAgentsDir, "code-reviewer.yml"),

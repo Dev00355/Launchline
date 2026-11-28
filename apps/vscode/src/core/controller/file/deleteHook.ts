@@ -1,7 +1,7 @@
 import { DeleteHookRequest, DeleteHookResponse } from "@shared/proto/cline/file"
 import fs from "fs/promises"
 import { HookDiscoveryCache } from "../../hooks/HookDiscoveryCache"
-import { resolveExistingHookPath, resolveHooksDirectory } from "../../hooks/utils"
+import { findExistingHook } from "../../hooks/utils"
 import { Controller } from ".."
 import { refreshHooks } from "./refreshHooks"
 
@@ -13,12 +13,11 @@ export async function deleteHook(
 	const { hookName, isGlobal, workspaceName } = request
 
 	// Determine hook path
-	const hooksDir = await resolveHooksDirectory(isGlobal, workspaceName, globalHooksDirOverride)
-	const hookPath = await resolveExistingHookPath(hooksDir, hookName)
+	const { hookPath, searchedDirs } = await findExistingHook(hookName, isGlobal, workspaceName, globalHooksDirOverride)
 
 	// Verify hook exists before attempting deletion
 	if (!hookPath) {
-		throw new Error(`Hook ${hookName} does not exist in ${hooksDir}`)
+		throw new Error(`Hook ${hookName} does not exist in ${searchedDirs.join(" or ")}`)
 	}
 
 	// Delete the hook file

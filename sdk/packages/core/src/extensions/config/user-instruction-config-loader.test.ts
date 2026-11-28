@@ -85,7 +85,7 @@ describe("user instruction config loader", () => {
 			paths.some(
 				(p) =>
 					p.includes("Documents") &&
-					p.includes("Cline") &&
+					p.includes("Launchline") &&
 					p.includes("Workflows"),
 			),
 		).toBe(true);
@@ -286,7 +286,7 @@ Escalation runbook`,
 		const originalHomeDir = process.env.HOME?.trim() || homedir();
 		setHomeDir(join(tempRoot, "home"));
 		const workspaceRoot = join(tempRoot, "workspace");
-		const globalRulesDir = join(tempRoot, "home", ".cline", "rules");
+		const globalRulesDir = join(tempRoot, "home", ".launchline", "rules");
 		await mkdir(workspaceRoot, { recursive: true });
 		await mkdir(globalRulesDir, { recursive: true });
 		// Legacy single-file ruleset: `.clinerules/skills` and
@@ -314,6 +314,96 @@ Escalation runbook`,
 			);
 			expect(rules).toContain("Never introduce ESM syntax.");
 			expect(rules).toContain("Sign off with GLOBAL-OK.");
+		} finally {
+			setHomeDir(originalHomeDir);
+		}
+	});
+
+	it("searches the branded .launchlinerules folder after the legacy .clinerules folder", () => {
+		const workspacePath = "/repo/demo";
+		const rules = resolveRulesConfigSearchPaths(workspacePath);
+		const legacy = rules.indexOf(join(workspacePath, ".clinerules"));
+		const branded = rules.indexOf(join(workspacePath, ".launchlinerules"));
+		expect(legacy).toBeGreaterThanOrEqual(0);
+		expect(branded).toBeGreaterThan(legacy);
+		expect(resolveSkillsConfigSearchPaths(workspacePath)).toContain(
+			join(workspacePath, ".launchlinerules", "skills"),
+		);
+		expect(resolveWorkflowsConfigSearchPaths(workspacePath)).toContain(
+			join(workspacePath, ".launchlinerules", "workflows"),
+		);
+	});
+
+	it("loads .launchlinerules and .clinerules together, the branded rule winning a name clash", async () => {
+		const tempRoot = await mkdtemp(
+			join(tmpdir(), "core-user-instructions-launchlinerules-"),
+		);
+		tempRoots.push(tempRoot);
+		const originalHomeDir = process.env.HOME?.trim() || homedir();
+		setHomeDir(join(tempRoot, "home"));
+		const workspaceRoot = join(tempRoot, "workspace");
+		await mkdir(join(workspaceRoot, ".clinerules"), { recursive: true });
+		await mkdir(join(workspaceRoot, ".launchlinerules"), { recursive: true });
+		await writeFile(
+			join(workspaceRoot, ".clinerules", "legacy-only.md"),
+			"LEGACY-ONLY rule.",
+		);
+		await writeFile(
+			join(workspaceRoot, ".clinerules", "style.md"),
+			"LEGACY style rule.",
+		);
+		await writeFile(
+			join(workspaceRoot, ".launchlinerules", "style.md"),
+			"BRANDED style rule.",
+		);
+		await writeFile(
+			join(workspaceRoot, ".launchlinerules", "branded-only.md"),
+			"BRANDED-ONLY rule.",
+		);
+
+		const watcher = createUserInstructionConfigWatcher({
+			skills: { workspacePath: workspaceRoot },
+			rules: { workspacePath: workspaceRoot },
+			workflows: { workspacePath: workspaceRoot },
+		});
+		try {
+			await watcher.refreshAll();
+			const rules = [...watcher.getSnapshot("rule").values()].map(
+				(record) => record.item.instructions,
+			);
+			expect(rules).toContain("LEGACY-ONLY rule.");
+			expect(rules).toContain("BRANDED-ONLY rule.");
+			expect(rules).toContain("BRANDED style rule.");
+			expect(rules).not.toContain("LEGACY style rule.");
+		} finally {
+			setHomeDir(originalHomeDir);
+		}
+	});
+
+	it("loads a single-file .launchlinerules ruleset", async () => {
+		const tempRoot = await mkdtemp(
+			join(tmpdir(), "core-user-instructions-launchlinerules-file-"),
+		);
+		tempRoots.push(tempRoot);
+		const originalHomeDir = process.env.HOME?.trim() || homedir();
+		setHomeDir(join(tempRoot, "home"));
+		const workspaceRoot = join(tempRoot, "workspace");
+		await mkdir(workspaceRoot, { recursive: true });
+		await writeFile(
+			join(workspaceRoot, ".launchlinerules"),
+			"Use tabs for indentation.",
+		);
+		const watcher = createUserInstructionConfigWatcher({
+			skills: { workspacePath: workspaceRoot },
+			rules: { workspacePath: workspaceRoot },
+			workflows: { workspacePath: workspaceRoot },
+		});
+		try {
+			await watcher.refreshAll();
+			const rules = [...watcher.getSnapshot("rule").values()].map(
+				(record) => record.item.instructions,
+			);
+			expect(rules).toContain("Use tabs for indentation.");
 		} finally {
 			setHomeDir(originalHomeDir);
 		}

@@ -229,7 +229,7 @@ describe("storage path resolution", () => {
 				// xdg-user-dir's unconfigured Documents fallback (cline/cline#13542)
 				join(
 					dirname(dirname(resolveGlobalAgentsRulesPath())),
-					"Cline",
+					"Launchline",
 					"Rules",
 				),
 			]),
@@ -239,11 +239,13 @@ describe("storage path resolution", () => {
 		);
 	});
 
-	it("resolves both workspace rule layouts (.clinerules and .cline/rules)", () => {
+	it("resolves all workspace rule layouts (.clinerules, branded .launchlinerules, .cline/rules)", () => {
 		const workspacePath = join("/repo", "demo");
 
+		// Legacy first, branded after it: later directories win on name clashes.
 		expect(resolveWorkspaceRulesConfigPaths(workspacePath)).toEqual([
 			join(workspacePath, ".clinerules"),
+			join(workspacePath, ".launchlinerules"),
 			join(workspacePath, ".cline", RULES_CONFIG_DIRECTORY_NAME),
 		]);
 		expect(resolveRulesConfigSearchPaths(workspacePath)).toEqual(
@@ -265,11 +267,11 @@ describe("storage path resolution", () => {
 				globalPaths.filter(
 					(candidate) =>
 						candidate ===
-						join("/tmp", "user", "OneDrive", "Documents", "Cline", "Rules"),
+						join("/tmp", "user", "OneDrive", "Documents", "Launchline", "Rules"),
 				),
 			).toHaveLength(1);
 			expect(resolveRulesConfigSearchPaths("/repo/demo")).toContain(
-				join("/tmp", "user", "OneDrive", "Documents", "Cline", "Rules"),
+				join("/tmp", "user", "OneDrive", "Documents", "Launchline", "Rules"),
 			);
 		} finally {
 			process.env.OneDrive = previousOneDrive;
@@ -305,7 +307,8 @@ describe("storage path resolution", () => {
 
 		expect(paths).toEqual([
 			join(workspacePath, ".clinerules", "workflows"),
-			expect.stringContaining(join("Documents", "Cline", "Workflows")),
+			join(workspacePath, ".launchlinerules", "workflows"),
+			expect.stringContaining(join("Documents", "Launchline", "Workflows")),
 			join("/tmp/home", ".cline", "workflows"),
 			join(workspacePath, ".cline", "workflows"),
 		]);

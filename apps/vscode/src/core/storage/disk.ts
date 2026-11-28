@@ -1,6 +1,6 @@
-import { ENTERPRISE_DOCUMENTS_DIR_NAME, ENTERPRISE_HOME_DIR_NAME } from "@shared/enterprise/config"
 import { Anthropic } from "@anthropic-ai/sdk"
 import { TaskMetadata } from "@core/context/context-tracking/ContextTrackerTypes"
+import { ENTERPRISE_DOCUMENTS_DIR_NAME, ENTERPRISE_HOME_DIR_NAME, WORKSPACE_RULES_DIR_NAMES } from "@shared/enterprise/config"
 import { RemoteConfig } from "@shared/remote-config/schema"
 import { GlobalState, Settings } from "@shared/storage/state-keys"
 import { fileExistsAtPath, isDirectory } from "@utils/fs"
@@ -21,10 +21,14 @@ export const GlobalFileNames = {
 	uiMessages: "ui_messages.json",
 	clineRecommendedModels: "cline_recommended_models.json",
 	mcpSettings: "cline_mcp_settings.json",
+	/** Legacy upstream rules folder/file, still read as a fallback. */
 	clineRules: ".clinerules",
-	workflows: ".clinerules/workflows",
-	hooksDir: ".clinerules/hooks",
+	/** Branded rules folder (enterprise build): new rules, workflows and hooks go here. */
+	launchlineRules: ".launchlinerules",
+	workflows: ".launchlinerules/workflows",
+	hooksDir: ".launchlinerules/hooks",
 	clineruleSkillsDir: ".clinerules/skills",
+	launchlineRuleSkillsDir: ".launchlinerules/skills",
 	clineSkillsDir: ".cline/skills",
 	claudeSkillsDir: ".claude/skills",
 	agentsSkillsDir: ".agents/skills",
@@ -349,10 +353,16 @@ export async function getWorkspaceHooksDirs(workspaceRootPaths?: string[]): Prom
 	return (
 		await Promise.all(
 			workspaceRootPaths.map(async (workspaceRootPath) => {
-				// Look for a .clinerules/hooks folder in this workspace root.
-				const candidate = path.join(workspaceRootPath, GlobalFileNames.hooksDir)
-				return (await isDirectory(candidate)) ? candidate : undefined
+				// Look for .clinerules/hooks (legacy) and .launchlinerules/hooks in this workspace root.
+				const candidates = WORKSPACE_RULES_DIR_NAMES.map((dir) => path.join(workspaceRootPath, dir, "hooks"))
+				const found: string[] = []
+				for (const candidate of candidates) {
+					if (await isDirectory(candidate)) {
+						found.push(candidate)
+					}
+				}
+				return found
 			}),
 		)
-	).filter((path): path is string => Boolean(path))
+	).flat()
 }

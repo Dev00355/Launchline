@@ -1,6 +1,7 @@
 import { synchronizeRuleToggles } from "@core/context/instructions/user-instructions/rule-helpers"
-import { ensureWorkflowsDirectoryExists, GlobalFileNames } from "@core/storage/disk"
+import { ensureWorkflowsDirectoryExists } from "@core/storage/disk"
 import { ClineRulesToggles } from "@shared/cline-rules"
+import { WORKSPACE_RULES_DIR_NAMES } from "@shared/enterprise/config"
 import path from "path"
 import { Controller } from "@/core/controller"
 
@@ -86,8 +87,15 @@ async function doRefreshWorkflowToggles(
 	controller.stateManager.setGlobalState("globalWorkflowToggles", updatedGlobalWorkflowToggles)
 
 	const workflowRulesToggles = controller.stateManager.getWorkspaceStateKey("workflowToggles")
-	const workflowsDirPath = path.resolve(workingDirectory, GlobalFileNames.workflows)
-	const scannedWorkspaceToggles = await synchronizeRuleToggles(workflowsDirPath, workflowRulesToggles)
+	// Legacy `.clinerules/workflows` first, branded `.launchlinerules/workflows` last.
+	let scannedWorkspaceToggles: ClineRulesToggles = {}
+	for (const rulesDir of WORKSPACE_RULES_DIR_NAMES) {
+		const workflowsDirPath = path.resolve(workingDirectory, rulesDir, "workflows")
+		scannedWorkspaceToggles = {
+			...scannedWorkspaceToggles,
+			...(await synchronizeRuleToggles(workflowsDirPath, workflowRulesToggles)),
+		}
+	}
 	const updatedWorkflowToggles = mergeToggleStateAfterScan(
 		scannedWorkspaceToggles,
 		workflowRulesToggles,

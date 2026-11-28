@@ -1,9 +1,17 @@
+import { ENTERPRISE_IGNORE_FILE_NAME, LEGACY_IGNORE_FILE_NAME } from "@shared/enterprise/config"
 import { fileExistsAtPath } from "@utils/fs"
 import chokidar, { FSWatcher } from "chokidar"
 import fs from "fs/promises"
 import ignore, { Ignore } from "ignore"
 import path from "path"
 import { Logger } from "@/shared/services/Logger"
+
+/**
+ * Ignore files read from the workspace root, in order. Enterprise build: the
+ * branded `.launchlineignore` plus the upstream `.clineignore` as a fallback.
+ * Patterns from every existing file apply.
+ */
+export const IGNORE_FILE_NAMES = [LEGACY_IGNORE_FILE_NAME, ENTERPRISE_IGNORE_FILE_NAME] as const
 
 export const LOCK_TEXT_SYMBOL = "\u{1F512}"
 
@@ -38,9 +46,9 @@ export class ClineIgnoreController {
 	 * Set up the file watcher for .clineignore changes
 	 */
 	private setupFileWatcher(): void {
-		const ignorePath = path.join(this.cwd, ".clineignore")
+		const ignorePaths = IGNORE_FILE_NAMES.map((name) => path.join(this.cwd, name))
 
-		this.fileWatcher = chokidar.watch(ignorePath, {
+		this.fileWatcher = chokidar.watch(ignorePaths, {
 			persistent: true, // Keep the process running as long as files are being watched
 			ignoreInitial: true, // Don't fire 'add' events when discovering the file initially
 			awaitWriteFinish: {
@@ -65,7 +73,7 @@ export class ClineIgnoreController {
 		})
 
 		this.fileWatcher.on("error", (error) => {
-			Logger.error("Error watching .clineignore file:", error)
+			Logger.error("Error watching ignore files:", error)
 		})
 	}
 
@@ -77,18 +85,25 @@ export class ClineIgnoreController {
 		try {
 			// Reset ignore instance to prevent duplicate patterns
 			this.ignoreInstance = ignore()
-			const ignorePath = path.join(this.cwd, ".clineignore")
-			if (await fileExistsAtPath(ignorePath)) {
-				const content = await fs.readFile(ignorePath, "utf8")
-				this.clineIgnoreContent = content
-				await this.processIgnoreContent(content)
-				this.ignoreInstance.add(".clineignore")
+			const contents: string[] = []
+			for (const fileName of IGNORE_FILE_NAMES) {
+				const ignorePath = path.join(this.cwd, fileName)
+				if (await fileExistsAtPath(ignorePath)) {
+					const content = await fs.readFile(ignorePath, "utf8")
+					contents.push(content)
+					await this.processIgnoreContent(content)
+				}
+			}
+			if (contents.length > 0) {
+				this.clineIgnoreContent = contents.join("\n")
+				// The ignore files themselves are always protected.
+				this.ignoreInstance.add([...IGNORE_FILE_NAMES])
 			} else {
 				this.clineIgnoreContent = undefined
 			}
 		} catch (error) {
 			// Should never happen: reading file failed even though it exists
-			Logger.error("Unexpected error loading .clineignore:", error)
+			Logger.error("Unexpected error loading ignore files:", error)
 		}
 	}
 

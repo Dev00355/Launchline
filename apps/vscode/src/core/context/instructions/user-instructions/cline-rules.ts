@@ -2,6 +2,7 @@ import { resolveGlobalRulesConfigPaths, resolveWorkspaceRulesConfigPaths } from 
 import { combineRuleToggles, synchronizeRuleToggles } from "@core/context/instructions/user-instructions/rule-helpers"
 import { ensureRulesDirectoryExists, GlobalFileNames } from "@core/storage/disk"
 import { ClineRulesToggles } from "@shared/cline-rules"
+import { WORKSPACE_RULES_DIR_NAMES } from "@shared/enterprise/config"
 import { getCwd, getDesktopDir } from "@utils/path"
 import * as fs from "fs/promises"
 import path from "path"
@@ -20,11 +21,11 @@ const RULE_FILE_EXTENSIONS = new Set([".md", ".markdown", ".txt"])
  * Sub-directories of `.clinerules` that hold non-rule config and must not be
  * surfaced as rules.
  */
-const CLINERULES_EXCLUDED_SUBDIRECTORIES: string[][] = [
-	[".clinerules", "workflows"],
-	[".clinerules", "hooks"],
-	[".clinerules", "skills"],
-]
+const CLINERULES_EXCLUDED_SUBDIRECTORIES: string[][] = WORKSPACE_RULES_DIR_NAMES.flatMap((dir) => [
+	[dir, "workflows"],
+	[dir, "hooks"],
+	[dir, "skills"],
+])
 
 /**
  * The SDK loader reads only the files directly inside a rules directory (or
@@ -65,7 +66,11 @@ export async function resolveWritableRuleFile(rulePath: string, allowedRoots: Re
 		return null
 	}
 	const fileName = path.basename(rulePath)
-	if (fileName !== GlobalFileNames.clineRules && !RULE_FILE_EXTENSIONS.has(path.extname(fileName).toLowerCase())) {
+	if (
+		fileName !== GlobalFileNames.clineRules &&
+		fileName !== GlobalFileNames.launchlineRules &&
+		!RULE_FILE_EXTENSIONS.has(path.extname(fileName).toLowerCase())
+	) {
 		return null
 	}
 

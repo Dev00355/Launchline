@@ -32,6 +32,19 @@ export {
 } from "./chat-workspace-paths";
 
 const DEPRECATED_CONFIG_DIR = ".clinerules";
+/**
+ * Enterprise build: the branded workspace rules folder. `.clinerules` keeps
+ * working as a fallback. Wherever both are searched, `.clinerules` is listed
+ * first and `.launchlinerules` after it, so with "last directory wins" config
+ * discovery a branded file overrides a legacy one with the same name.
+ * Must match `ENTERPRISE_RULES_DIR_NAME` in apps/vscode/src/shared/enterprise/config.ts.
+ */
+export const ENTERPRISE_RULES_DIR_NAME = ".launchlinerules";
+/** Workspace rules folders in discovery order (legacy first, branded last). */
+export const WORKSPACE_RULES_DIR_NAMES: readonly string[] = [
+	DEPRECATED_CONFIG_DIR,
+	ENTERPRISE_RULES_DIR_NAME,
+];
 const CLINE_CONFIG_DIR = ".cline";
 /**
  * Enterprise build: global (home) data lives in `~/.launchline` and
@@ -478,6 +491,7 @@ function getWorkspaceSkillDirectories(workspacePath?: string): string[] {
 	}
 	return [
 		DEPRECATED_CONFIG_DIR,
+		ENTERPRISE_RULES_DIR_NAME,
 		CLINE_CONFIG_DIR,
 		CLAUDE_CONFIG_DIR,
 		LEGACY_AGENT_SKILLS_CONFIG_DIR,
@@ -509,6 +523,7 @@ export function resolveHooksConfigSearchPaths(
 	if (workspacePath) {
 		hooks.push(
 			join(workspacePath, DEPRECATED_CONFIG_DIR, HOOKS_CONFIG_DIRECTORY_NAME),
+			join(workspacePath, ENTERPRISE_RULES_DIR_NAME, HOOKS_CONFIG_DIRECTORY_NAME),
 			join(workspacePath, CLINE_CONFIG_DIR, HOOKS_CONFIG_DIRECTORY_NAME),
 		);
 	}
@@ -535,8 +550,8 @@ export function resolveGlobalAgentsRulesPath(): string {
 
 /**
  * The workspace-local directories rule files may live in: the legacy
- * `<workspace>/.clinerules` layout and the current
- * `<workspace>/.cline/rules` layout. Every Cline surface (CLI, VS Code
+ * `<workspace>/.clinerules` layout, the branded `<workspace>/.launchlinerules`
+ * layout (enterprise build) and the current `<workspace>/.cline/rules` layout. Every Cline surface (CLI, VS Code
  * extension, desktop app) must honor both — hosts that hardcode one of them
  * silently drop the other's rules (cline/cline#14186).
  */
@@ -545,6 +560,7 @@ export function resolveWorkspaceRulesConfigPaths(
 ): string[] {
 	return [
 		join(workspacePath, DEPRECATED_CONFIG_DIR),
+		join(workspacePath, ENTERPRISE_RULES_DIR_NAME),
 		join(workspacePath, CLINE_CONFIG_DIR, RULES_CONFIG_DIRECTORY_NAME),
 	];
 }
@@ -582,10 +598,10 @@ export function resolveGlobalRulesConfigPaths(): string[] {
 		// which prints bare $HOME when unconfigured (WSL/headless), putting
 		// global rules at ~/Cline/Rules instead of ~/Documents/Cline/Rules
 		// (cline/cline#13542).
-		join(HOME_DIR, "Cline", "Rules"),
+		join(HOME_DIR, ENTERPRISE_DOCUMENTS_DIR_NAME, "Rules"),
 		resolveDocumentsExtensionPath("Rules"),
 		...resolveRedirectedDocumentsPaths().map((documentsPath) =>
-			join(documentsPath, "Cline", "Rules"),
+			join(documentsPath, ENTERPRISE_DOCUMENTS_DIR_NAME, "Rules"),
 		),
 	]);
 }
@@ -612,7 +628,10 @@ export function resolveWorkflowsConfigSearchPaths(
 ): string[] {
 	return dedupePaths([
 		workspacePath
-			? join(workspacePath, ".clinerules", WORKFLOWS_CONFIG_DIRECTORY_NAME)
+			? join(workspacePath, DEPRECATED_CONFIG_DIR, WORKFLOWS_CONFIG_DIRECTORY_NAME)
+			: "",
+		workspacePath
+			? join(workspacePath, ENTERPRISE_RULES_DIR_NAME, WORKFLOWS_CONFIG_DIRECTORY_NAME)
 			: "",
 		resolveDocumentsExtensionPath("Workflows"),
 		join(resolveClineDir(), WORKFLOWS_CONFIG_DIRECTORY_NAME),

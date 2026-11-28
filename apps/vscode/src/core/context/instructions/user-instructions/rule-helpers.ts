@@ -1,4 +1,5 @@
 import { ClineRulesToggles } from "@shared/cline-rules"
+import { ENTERPRISE_RULES_DIR_NAME } from "@shared/enterprise/config"
 import { GlobalInstructionsFile } from "@shared/remote-config/schema"
 import { fileExistsAtPath, isDirectory, readDirectory } from "@utils/fs"
 import fs from "fs/promises"
@@ -147,9 +148,14 @@ const getRuleFilesTotalContent = async (rulesFilePaths: string[], basePath: stri
 	return (await getRuleFilesTotalContentWithMetadata(rulesFilePaths, basePath, toggles)).content
 }
 
+/**
+ * Where the Rules tab creates new workspace rules and workflows. Enterprise
+ * build: the branded `.launchlinerules/` folder; existing `.clinerules/` files
+ * are still discovered and editable as a fallback.
+ */
 const LOCAL_RULE_PATHS = {
-	clineRules: ".clinerules",
-	workflows: ".clinerules/workflows",
+	clineRules: ENTERPRISE_RULES_DIR_NAME,
+	workflows: `${ENTERPRISE_RULES_DIR_NAME}/workflows`,
 } as const
 
 type ActivatedConditionalRule = {

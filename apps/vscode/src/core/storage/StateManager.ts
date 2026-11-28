@@ -1,6 +1,5 @@
 import type { ApiConfiguration } from "@shared/api"
 import { applyEnterpriseApiConfiguration } from "@shared/enterprise/models"
-import { getEnterpriseNetworkConfig } from "@/enterprise/settings"
 import {
 	ApiHandlerSettingsKeys,
 	type GlobalState,
@@ -19,6 +18,7 @@ import {
 } from "@shared/storage/state-keys"
 import type { StorageContext } from "@shared/storage/storage-context"
 import { FSWatcher } from "chokidar"
+import { getEnterpriseNetworkConfig } from "@/enterprise/settings"
 import { initializeDistinctId } from "@/services/logging/distinctId"
 import { Logger } from "@/shared/services/Logger"
 import { readTaskSettingsFromStorage, writeTaskSettingsToStorage } from "./disk"

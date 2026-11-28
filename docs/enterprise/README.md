@@ -22,6 +22,7 @@ Launchline is a private fork of [Cline](https://github.com/cline/cline) v4.1.28 
 | `APPROVED_MODELS` | Foundry deployment names + context window, max output, tools, vision, reasoning | `gpt-4.1`, `gpt-4o`, `o4-mini` |
 | `ENTERPRISE_DOCS_BASE_URL` | Base URL for "learn more" links | upstream docs |
 | `ENTERPRISE_HOME_DIR_NAME` / `ENTERPRISE_DOCUMENTS_DIR_NAME` | Global data folders (`~/.launchline`, `~/Documents/Launchline`) | — |
+| `ENTERPRISE_RULES_DIR_NAME` / `ENTERPRISE_IGNORE_FILE_NAME` | Workspace rules folder and ignore file (`.launchlinerules/`, `.launchlineignore`); `.clinerules/` and `.clineignore` stay as fallbacks | — |
 
 The manifest identity is in [`apps/vscode/package.json`](../../apps/vscode/package.json): `name: launchline-coder`, `displayName: Launchline`, `publisher: launchline-internal`.
 
@@ -81,7 +82,26 @@ Extension host ── StateManager.getApiConfiguration()  ← overlay: provider=
 | MCP marketplace | Public catalog (`cline.github.io`) never fetched — the catalog is empty until an internal registry is wired in (Phase 3) |
 | Repo | CLI, hub, desktop/examples, rollout loader, evals, public docs site and upstream publish workflows removed |
 
-Kept intentionally: workspace `.clinerules/` and `.clineignore` (compatible with upstream rule files), user-configured local MCP servers, the `fetch_web_content` tool (only reaches allow-listed hosts), and **runtime** OpenTelemetry export to an internal collector (Phase 2).
+Kept intentionally: user-configured local MCP servers, the `fetch_web_content` tool (only reaches allow-listed hosts), and **runtime** OpenTelemetry export to an internal collector (Phase 2).
+
+## 3a. Workspace rules folder (`.launchlinerules/`)
+
+| What | Branded (preferred) | Legacy fallback (still read) |
+| --- | --- | --- |
+| Rules (folder or single file) | `.launchlinerules/` / `.launchlinerules` | `.clinerules/` / `.clinerules`, plus upstream `.cline/rules/` |
+| Workflows | `.launchlinerules/workflows/` | `.clinerules/workflows/` |
+| Hooks | `.launchlinerules/hooks/` | `.clinerules/hooks/` |
+| Skills | `.launchlinerules/skills/` | `.clinerules/skills/` |
+| Ignore file | `.launchlineignore` | `.clineignore` |
+
+- **New** rules, workflows and hooks created from the UI go into `.launchlinerules/`.
+- **Both** folders are loaded. If a rule or workflow with the same name exists in both, the `.launchlinerules/` one wins.
+- Hooks in either folder run; legacy hooks can still be toggled and deleted from the UI, and creating a hook that already exists in `.clinerules/hooks/` is refused (no duplicate runs).
+- Patterns from both ignore files apply, and both files are themselves hidden from the agent.
+- Nothing is moved or rewritten automatically; teams can migrate by renaming `.clinerules` → `.launchlinerules` whenever they like.
+- Global (per-user) rules live in `~/.launchline/rules` and `~/Documents/Launchline/Rules`.
+
+The SDK constant `ENTERPRISE_RULES_DIR_NAME` (`sdk/packages/shared/src/storage/paths.ts`) must stay equal to the one in `config.ts`.
 
 ## 4. Build, test, package
 
@@ -105,8 +125,9 @@ Install for testing: `code --install-extension dist/launchline-coder.vsix`.
 ### Status at hand-off (this commit)
 
 - `check-types`, `lint`: pass.
-- `@cline/llms`: 649/649 tests pass.
-- Extension `test:unit`: 1159 pass, 2 fail — both create a read-only file with `chmod 0444` and expect the write to fail; the build container runs as root, which ignores file permissions. Not related to the fork.
+- `@cline/llms`: 648/648 pass; `@cline/shared`: 522 pass; `@cline/agents`: 160/160 pass.
+- `@cline/core`: 3520 pass, 3 fail — two need read-only files (root ignores `chmod`) and one is the cloud-VM git-remote artifact noted in `AGENTS.md`.
+- Extension `test:unit`: 1164 pass, 2 fail — both create a read-only file with `chmod 0444` and expect the write to fail; the build container runs as root, which ignores file permissions. Not related to the fork.
 - Extension vitest suites: 1453 pass, 1 fail — `IPv4-mapped loopback` needs IPv6 sockets, which the build container lacks (`EAFNOSUPPORT`).
 - Upstream tests that asserted the removed multi-provider / Cline Cloud / banner / remote-config behaviour were removed or rewritten; new tests cover the APIM fetch, Entra ID auth, egress guard and the locked configuration (`src/enterprise/enterprise.test.ts`).
 - Not run here (no VS Code / APIM in the build container): `test:integration`, `test:e2e`, and the live proxy test below.
@@ -133,7 +154,7 @@ Install for testing: `code --install-extension dist/launchline-coder.vsix`.
 | 2.1 · Manifest / namespace | `apps/vscode/package.json`, root `package.json`, `src/registry.ts` (prefix from `ENTERPRISE_BRAND`) |
 | 2.1 · Icons & assets | `assets/icons/icon.{png,svg}` placeholders, `cline-bot.woff` icon font removed (SCM button uses `$(sparkle)`), `webview-ui/src/assets/BrandLogo.tsx`, theme accent |
 | 2.1 · Webview copy / walkthrough | UI copy sweep, `walkthrough/*.md` (local, no remote images), walkthrough id `LaunchlineWalkthrough` |
-| 2.1 · Rules folder (optional) | Unchanged (`.clinerules/`) — see open question 1 |
+| 2.1 · Rules folder (optional) | `.launchlinerules/` + `.launchlineignore`, with `.clinerules/` / `.clineignore` fallback — see §3a |
 | 2.2 · Defaults (provider, base URL, Azure identity, api-version, models) | `src/shared/enterprise/{config,models}.ts`, `StateManager.getApiConfiguration()` overlay |
 | 2.2 · `DefaultAzureCredential`, scope, headers, errors | `src/enterprise/{entra-auth,apim-fetch,settings}.ts`, `src/sdk/{cline-session-factory,sdk-api-handler}.ts`, `webview-ui/src/components/chat/ErrorRow.tsx` |
 | 2.3 · Delete providers / handler factory | `sdk/packages/llms/src/providers/{ai-sdk,builtins-runtime}.ts`, deleted `vendors/*` |
@@ -146,7 +167,7 @@ Install for testing: `code --install-extension dist/launchline-coder.vsix`.
 
 ## 7. Open configuration questions
 
-1. **Branding:** final `name`, `displayName`, `publisher`, support contact, and rules folder (`.clinerules` vs `.<company>rules`).
+1. **Branding:** final `name`, `displayName`, `publisher` and support contact (the rules folder is `.launchlinerules/`; rename it together with the product).
 2. **APIM:** exact base URL, `api-version`, and endpoint style (`openai-v1` vs `azure-deployments`).
 3. **Entra ID:** default Cognitive Services scope or a custom `api://<APIM_APP_ID>/.default`; tenant id; whether APIM also requires `Ocp-Apim-Subscription-Key`.
 4. **Models:** Foundry deployment names with context window and max output tokens (and which support tools, vision, reasoning effort).

@@ -1,4 +1,4 @@
-import { ENTERPRISE_DOCUMENTS_DIR_NAME } from "@shared/enterprise/config"
+import { ENTERPRISE_DOCUMENTS_DIR_NAME, WORKSPACE_RULES_DIR_NAMES } from "@shared/enterprise/config"
 import { HookInfo, HooksToggles, WorkspaceHooks } from "@shared/proto/cline/file"
 import fs from "fs/promises"
 import os from "os"
@@ -35,19 +35,22 @@ export async function refreshHooks(
 	const workspaceHooksList: WorkspaceHooks[] = []
 
 	for (const workspacePath of workspacePaths.paths) {
-		const workspaceHooksDir = path.join(workspacePath, ".clinerules", "hooks")
 		const hooks: HookInfo[] = []
 
-		for (const hookName of VALID_HOOK_TYPES) {
-			const hookPath = await resolveExistingHookPath(workspaceHooksDir, hookName)
-			if (hookPath) {
-				hooks.push(
-					HookInfo.create({
-						name: hookName,
-						enabled: await isExecutable(hookPath),
-						absolutePath: hookPath,
-					}),
-				)
+		// Branded `.launchlinerules/hooks` and the legacy `.clinerules/hooks` fallback.
+		for (const rulesDir of WORKSPACE_RULES_DIR_NAMES) {
+			const workspaceHooksDir = path.join(workspacePath, rulesDir, "hooks")
+			for (const hookName of VALID_HOOK_TYPES) {
+				const hookPath = await resolveExistingHookPath(workspaceHooksDir, hookName)
+				if (hookPath) {
+					hooks.push(
+						HookInfo.create({
+							name: hookName,
+							enabled: await isExecutable(hookPath),
+							absolutePath: hookPath,
+						}),
+					)
+				}
 			}
 		}
 

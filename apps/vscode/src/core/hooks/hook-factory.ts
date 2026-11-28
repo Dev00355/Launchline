@@ -1,3 +1,4 @@
+import { WORKSPACE_RULES_DIR_NAMES } from "@shared/enterprise/config"
 import fs from "fs/promises"
 import path from "path"
 import { Logger } from "@/shared/services/Logger"
@@ -762,18 +763,20 @@ export class HookFactory {
 	 */
 	constructor(private readonly options?: { sessionWorkspaceRoot?: string }) {}
 
-	private sessionHooksDir(): string | undefined {
+	private sessionHooksDirs(): string[] {
 		const root = this.options?.sessionWorkspaceRoot
-		return root ? path.join(root, ".clinerules", "hooks") : undefined
+		return root ? WORKSPACE_RULES_DIR_NAMES.map((dir) => path.join(root, dir, "hooks")) : []
 	}
 
 	private async findSessionScripts(hookName: HookName): Promise<string[]> {
-		const dir = this.sessionHooksDir()
-		if (!dir) {
-			return []
+		const scripts: string[] = []
+		for (const dir of this.sessionHooksDirs()) {
+			const script = await HookFactory.findHookInHooksDir(hookName, dir)
+			if (script) {
+				scripts.push(script)
+			}
 		}
-		const script = await HookFactory.findHookInHooksDir(hookName, dir)
-		return script ? [script] : []
+		return scripts
 	}
 
 	/**
@@ -834,9 +837,10 @@ export class HookFactory {
 		const sessionScripts = await this.findSessionScripts(hookName)
 		const scripts = [...new Set([...cachedScripts, ...sessionScripts])]
 
-		const sessionDir = this.sessionHooksDir()
-		if (sessionDir && !hooksDirs.includes(sessionDir)) {
-			hooksDirs.push(sessionDir)
+		for (const sessionDir of this.sessionHooksDirs()) {
+			if (!hooksDirs.includes(sessionDir)) {
+				hooksDirs.push(sessionDir)
+			}
 		}
 
 		// Capture hook discovery telemetry

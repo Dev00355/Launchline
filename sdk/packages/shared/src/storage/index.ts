@@ -66,4 +66,6 @@ export {
 	setHomeDirIfUnset,
 	type TaskSpecsScope,
 	WORKFLOWS_CONFIG_DIRECTORY_NAME,
+	ENTERPRISE_RULES_DIR_NAME,
+	WORKSPACE_RULES_DIR_NAMES,
 } from "./paths";

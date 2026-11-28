@@ -25,6 +25,7 @@ describe("Hook Management", () => {
 	let tempDir: string
 	let globalHooksDir: string
 	let workspaceHooksDir: string
+	let brandedWorkspaceHooksDir: string
 	let mockController: Controller
 
 	beforeEach(async () => {
@@ -34,7 +35,10 @@ describe("Hook Management", () => {
 		// Create temporary directories
 		tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "hook-mgmt-test-"))
 		globalHooksDir = path.join(tempDir, "global", "Documents", "Cline", "Hooks")
+		// Pre-existing hooks are seeded in the legacy `.clinerules/hooks` folder so
+		// delete/toggle exercise the fallback; new hooks go to `.launchlinerules/hooks`.
 		workspaceHooksDir = path.join(tempDir, "workspace", ".clinerules", "hooks")
+		brandedWorkspaceHooksDir = path.join(tempDir, "workspace", ".launchlinerules", "hooks")
 
 		await fs.mkdir(globalHooksDir, { recursive: true })
 		await fs.mkdir(workspaceHooksDir, { recursive: true })
@@ -106,7 +110,7 @@ describe("Hook Management", () => {
 
 			await createHook(mockController, request)
 
-			const hookPath = path.join(workspaceHooksDir, hookFileName("TaskResume"))
+			const hookPath = path.join(brandedWorkspaceHooksDir, hookFileName("TaskResume"))
 			const stats = await fs.stat(hookPath)
 
 			// Check permissions - should be 0o644 (non-executable)
@@ -173,7 +177,7 @@ describe("Hook Management", () => {
 			fileExists.should.equal(true)
 		}, 5000)
 
-		it("should create workspace hook when isGlobal is false", async () => {
+		it("should create workspace hook in .launchlinerules/hooks when isGlobal is false", async () => {
 			const request = CreateHookRequest.create({
 				hookName: "TaskCancel",
 				isGlobal: false,
@@ -181,12 +185,23 @@ describe("Hook Management", () => {
 
 			await createHook(mockController, request)
 
-			const hookPath = path.join(workspaceHooksDir, hookFileName("TaskCancel"))
+			const hookPath = path.join(brandedWorkspaceHooksDir, hookFileName("TaskCancel"))
 			const exists = await fs
 				.access(hookPath)
 				.then(() => true)
 				.catch(() => false)
 			exists.should.equal(true)
+		}, 5000)
+
+		it("should refuse to create a workspace hook that already exists in legacy .clinerules/hooks", async () => {
+			await fs.writeFile(path.join(workspaceHooksDir, hookFileName("TaskComplete")), "#!/bin/sh\n")
+			let error: Error | undefined
+			try {
+				await createHook(mockController, CreateHookRequest.create({ hookName: "TaskComplete", isGlobal: false }))
+			} catch (e) {
+				error = e as Error
+			}
+			;(error?.message ?? "").should.match(/already exists/)
 		}, 5000)
 
 		it("should create Notification hook with valid template", async () => {
